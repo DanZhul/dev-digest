@@ -77,7 +77,7 @@ test('test-writer shell runs tests but changes nothing else', () => {
 });
 
 test('reviewers write nothing', () => {
-  for (const role of ['architecture-reviewer', 'plan-verifier']) {
+  for (const role of ['architecture-reviewer', 'security-reviewer', 'plan-verifier']) {
     denied(role, write('/repo/server/src/x.ts'));
     denied(role, write('/repo/docs/plans/x.md'));
     denied(role, edit('/repo/client/src/app/x/X.tsx'));
@@ -92,6 +92,15 @@ test('architecture-reviewer runs mechanical checks only', () => {
   allowed(role, bash('git grep -ln "container" -- server/src/modules'));
   denied(role, bash('cd server && pnpm exec vitest run'));
   denied(role, bash('rm -rf x'));
+  denied(role, bash('echo x > a.md'));
+});
+
+test('security-reviewer reads and greps, runs no scripts', () => {
+  const role = 'security-reviewer';
+  allowed(role, bash('git diff origin/main...HEAD -- server/src'));
+  allowed(role, bash('git grep -n "dangerouslySetInnerHTML" -- client/src'));
+  denied(role, bash('cd server && pnpm test'));
+  denied(role, bash('cat server/.env'));
   denied(role, bash('echo x > a.md'));
 });
 
@@ -151,4 +160,13 @@ test('dangerous commands are denied for every role', () => {
 test('unknown role and unparsable tool input are denied', () => {
   denied('reviewer', write('/repo/server/specs/M3-x.md'));
   denied('implementer', { tool_name: 'Write', tool_input: {} });
+});
+
+test('mcp-server specs, tests and docs are writable by their roles', () => {
+  allowed('planner', write('/repo/mcp-server/specs/M5-x.md'));
+  denied('planner', write('/repo/mcp-server/specs/_template.md'));
+  allowed('test-writer', write('/repo/mcp-server/test/x.test.ts'));
+  denied('test-writer', write('/repo/mcp-server/src/x.ts'));
+  allowed('doc-writer', write('/repo/mcp-server/README.md'));
+  allowed('doc-writer', write('/repo/mcp-server/docs/architecture.md'));
 });
