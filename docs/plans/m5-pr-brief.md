@@ -4,7 +4,7 @@
 - Packages: server, client, e2e (contracts in both `@devdigest/shared` copies)
 - Execution mode: multi-agent — chosen by the user on 2026-12-06
 - Cross-model review: [m5-pr-brief.cross-model-review.md](m5-pr-brief.cross-model-review.md) (GPT-5.6 Sol, 2026-12-06; findings F1–F14, SI-1, SI-2)
-- Status: approved — 2026-12-06 (updated after the cross-model review, same day). The user approved the plan before
+- Status: implemented — 2026-12-06 (approved 2026-12-06; updated after the cross-model review, same day). Verification: [m5-pr-brief.verification.md](m5-pr-brief.verification.md) — VERIFIED, 71 of 71 ACs. The user approved the plan before
   the review. The review's changes add tests and one input-cap AC (server AC-41), and remove the option to skip P3.
   Synced the same day with the final amendment round of the server spec (AC-19, AC-20, AC-22, AC-40, AC-41 and the
   cost line), with no renumbering.
