@@ -15,9 +15,11 @@ import { s } from "./styles";
 
 interface IntentCardProps {
   prId: string;
+  /** Hide the risk-area chips (the PR brief shows the risks instead). */
+  hideRiskAreas?: boolean;
 }
 
-export function IntentCard({ prId }: IntentCardProps) {
+export function IntentCard({ prId, hideRiskAreas }: IntentCardProps) {
   const t = useTranslations("intent");
   const { data, isLoading, isError, refetch } = usePrIntent(prId);
   const recompute = useRecomputeIntent(prId);
@@ -55,6 +57,7 @@ export function IntentCard({ prId }: IntentCardProps) {
       <ReadyBody
         record={record}
         stale={data?.stale ?? false}
+        hideRiskAreas={hideRiskAreas}
         action={<RecomputeButton pending={recompute.isPending} onClick={run} />}
       />
     );
