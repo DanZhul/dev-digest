@@ -130,6 +130,31 @@ describe("PrBriefCard polish", () => {
     expect(screen.queryByText("A caret range is used.")).not.toBeInTheDocument();
   });
 
+  it("client AC-26: an expanded risk does not stay expanded on a different risk after Refresh", async () => {
+    const NEXT: PrBrief = {
+      ...BRIEF,
+      generated_at: "2026-12-06T11:00:00Z",
+      risks: [
+        { ...BRIEF.risks[0]!, kind: "security", title: "Token logged in plain text", explanation: "It is logged." },
+        { ...BRIEF.risks[1]!, kind: "config", title: "Flag defaults on", explanation: "Default is on." },
+      ],
+    };
+    mockApi((method, path) => {
+      if (path === "/pulls/p1/reviews") return [];
+      if (method === "POST") return { brief: NEXT, stale: false };
+      return { brief: BRIEF, stale: false };
+    });
+    renderWithProviders(<PrBriefCard prId="p1" onOpenFile={vi.fn()} />);
+    await screen.findByText(BRIEF.summary);
+    fireEvent.click(expandControls()[0]!);
+    expect(expandControls()[0]).toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
+    await screen.findByText("Token logged in plain text");
+
+    for (const b of expandControls()) expect(b).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("client AC-27: colours each risk by its severity from the SEV tokens and gives each kind its own icon", async () => {
     setup(BRIEF);
     const high = await screen.findByText("Refund amount is not bounded");

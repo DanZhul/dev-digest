@@ -7,12 +7,12 @@ import React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Button, Card, Icon, SectionLabel, SEV, Skeleton } from "@devdigest/ui";
-import type { PrBrief, ReviewRecord, Verdict } from "@devdigest/shared";
+import type { PrBrief, ReviewRecord } from "@devdigest/shared";
 import { useGenerateBrief, usePrBrief } from "@/lib/hooks/brief";
 import { usePrReviews } from "@/lib/hooks/reviews";
 import { VerdictBanner } from "../../../VerdictBanner";
 import { RISK_KIND_ICON, RISK_SEVERITY_SEV, SETTINGS_MODELS_HREF, SKELETON_WIDTHS } from "./constants";
-import { briefErrorKind, missingNotes, newestVerdictReview, openLabel, parseRiskRef } from "./helpers";
+import { blockerCount, briefErrorKind, contentKeys, missingNotes, newestVerdictReview, openLabel, parseRiskRef } from "./helpers";
 import { contentFor, riskIconFor, s } from "./styles";
 
 interface PrBriefCardProps {
@@ -55,7 +55,7 @@ export function PrBriefCard({ prId, onOpenFile }: PrBriefCardProps) {
         </SectionLabel>
         <div style={contentFor(pending && !!brief)}>
           {brief ? (
-            <BriefBody brief={brief} verdictReview={verdictReview} onOpenFile={onOpenFile} />
+            <BriefBody key={brief.generated_at} brief={brief} verdictReview={verdictReview} onOpenFile={onOpenFile} />
           ) : pending ? (
             <div style={s.body}>
               {SKELETON_WIDTHS.map((w) => (
@@ -102,22 +102,25 @@ function BriefBody({
   const t = useTranslations("brief");
   const notes = missingNotes(brief.missing, brief.trimmed);
   const labelOf = ({ key, values }: ReturnType<typeof openLabel>) => t(key, values);
-  const [expanded, setExpanded] = React.useState<ReadonlySet<number>>(new Set());
-  const toggle = (i: number) =>
+  const [expanded, setExpanded] = React.useState<ReadonlySet<string>>(new Set());
+  const toggle = (k: string) =>
     setExpanded((prev) => {
       const next = new Set(prev);
-      if (!next.delete(i)) next.add(i);
+      if (!next.delete(k)) next.add(k);
       return next;
     });
+  const riskKeys = contentKeys(brief.risks.map((r) => `${r.kind}:${r.title}`));
+  const focusKeys = contentKeys(brief.review_focus.map((f) => `${f.file}:${f.line}:${f.reason}`));
+  const noteKeys = contentKeys(notes.map((n) => `${n.key}:${JSON.stringify(n.values)}`));
   return (
     <div style={s.body}>
       {verdictReview?.verdict && (
         <VerdictBanner
-          verdict={verdictReview.verdict as Verdict}
+          verdict={verdictReview.verdict}
           summary={null}
           score={verdictReview.score}
           findingsCount={verdictReview.findings.length}
-          blockers={verdictReview.findings.filter((f) => f.severity === "CRITICAL" && !f.dismissed_at).length}
+          blockers={blockerCount(verdictReview.findings)}
         />
       )}
       <p style={s.summary}>{brief.summary}</p>
@@ -129,13 +132,14 @@ function BriefBody({
         ) : (
           <ul style={s.list}>
             {brief.risks.map((risk, i) => {
+              const key = riskKeys[i]!;
               const ref = risk.file_refs[0];
               const target = ref ? parseRiskRef(ref) : null;
               const sev = SEV[RISK_SEVERITY_SEV[risk.severity]];
               const KindIcon = Icon[RISK_KIND_ICON[risk.kind] ?? "Info"];
-              const open = expanded.has(i);
+              const open = expanded.has(key);
               return (
-                <li key={i} style={s.riskItem}>
+                <li key={key} style={s.riskItem}>
                   <div style={s.riskHead}>
                     <span style={riskIconFor(sev.c, sev.bg)}>
                       <KindIcon size={14} aria-label={t(`kind.${risk.kind}`)} />
@@ -146,7 +150,7 @@ function BriefBody({
                       style={s.expandButton}
                       aria-expanded={open}
                       aria-label={`${risk.title}: ${t(open ? "card.collapse" : "card.expand")}`}
-                      onClick={() => toggle(i)}
+                      onClick={() => toggle(key)}
                     >
                       <span style={s.rowTitle}>{risk.title}</span>
                       <Icon.ChevronDown size={14} />
@@ -179,7 +183,7 @@ function BriefBody({
         ) : (
           <ol style={s.list}>
             {brief.review_focus.map((item, i) => (
-              <li key={i}>
+              <li key={focusKeys[i]}>
                 <button
                   type="button"
                   style={s.rowButton}
@@ -198,7 +202,7 @@ function BriefBody({
       {notes.length > 0 && (
         <ul style={s.notes}>
           {notes.map((n, i) => (
-            <li key={i} style={s.muted}>
+            <li key={noteKeys[i]} style={s.muted}>
               {t(n.key, n.values)}
             </li>
           ))}

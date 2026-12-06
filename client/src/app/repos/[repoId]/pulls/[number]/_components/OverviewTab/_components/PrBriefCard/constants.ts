@@ -51,3 +51,6 @@ export const RISK_KIND_ICON: Record<string, IconName> = {
 
 /** Skeleton bar widths while the first brief generates. */
 export const SKELETON_WIDTHS: readonly string[] = ["90%", "75%", "60%"];
+
+/** `path`, `path:N` or `path:N-M` (N ≤ M, both positive); anything else stays a whole path. */
+export const RISK_REF_RE = /^(.+):(\d{1,9})(?:-(\d{1,9}))?$/;

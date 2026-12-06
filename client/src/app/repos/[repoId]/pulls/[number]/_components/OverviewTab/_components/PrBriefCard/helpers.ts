@@ -1,13 +1,10 @@
 import type { ReviewRecord } from "@devdigest/shared";
 import { ApiError } from "@/lib/api";
-import { MISSING_KEY, NOT_CONFIGURED_CODE, TRIMMED_KEY } from "./constants";
-
-/** `path`, `path:N` or `path:N-M` (N ≤ M, both positive); anything else stays a whole path. */
-const REF_RE = /^(.+):(\d{1,9})(?:-(\d{1,9}))?$/;
+import { MISSING_KEY, RISK_REF_RE, NOT_CONFIGURED_CODE, TRIMMED_KEY } from "./constants";
 
 /** The file and start line of a risk's file reference; no line for a bare path. */
 export function parseRiskRef(ref: string): { file: string; line: number | null } {
-  const m = REF_RE.exec(ref);
+  const m = RISK_REF_RE.exec(ref);
   if (!m) return { file: ref, line: null };
   const start = Number(m[2]);
   const end = m[3] === undefined ? start : Number(m[3]);
@@ -52,4 +49,19 @@ export function newestVerdictReview(reviews: ReviewRecord[] | undefined): Review
     if (!best || Date.parse(r.created_at) > Date.parse(best.created_at)) best = r;
   }
   return best;
+}
+
+/** How many findings are undismissed CRITICAL ones. */
+export function blockerCount(findings: ReviewRecord["findings"]): number {
+  return findings.filter((f) => f.severity === "CRITICAL" && !f.dismissed_at).length;
+}
+
+/** One stable key per content string; a repeat gets its occurrence index appended. */
+export function contentKeys(contents: string[]): string[] {
+  const seen = new Map<string, number>();
+  return contents.map((c) => {
+    const n = seen.get(c) ?? 0;
+    seen.set(c, n + 1);
+    return n === 0 ? c : `${c}#${n}`;
+  });
 }
