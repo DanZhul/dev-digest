@@ -85,13 +85,12 @@ the cited file and line through the URL.
   - test split and e2e `09-pr-brief` — T1–T6
 - Plan decision: client AC-18 [P3] (a risk click opens Files changed) is built in the P1 lane (S9). Client AC-30 [P1]
   requires every risk to be a button "naming the file and line it opens", so the P1 button has to open it.
-- Plan decision: server AC-41 reuses the constants the spec names, through the owning modules' indexes, so no number
-  is copied:
-  - the nine M3 intent constants come from `intent/index.ts` (S2 adds the export);
-  - `MAX_SIGNATURE_CHARS` comes from `repo-intel/index.ts`, which already re-exports its constants;
-  - values no module has (issue label 200, blast summary 300, symbol kind 20, 50 symbols, the token caps) are brief constants.
-
-  The token caps are derived in code from the character caps (`Math.ceil(chars / 2)`, a path `Math.ceil(chars / 3)`), not written as separate literals.
+- Plan decision (corrected after the plan-verifier's first run, gap #18): server AC-41 names ten caps owned by other modules — nine M3 intent constants and repo-intel's `MAX_SIGNATURE_CHARS`.
+  - **Original premise, wrong:** `brief/constants.ts` would import those through the modules' indexes, so no number would be copied. But `server/.dependency-cruiser.cjs:19` classes every module `constants.ts` as DOMAIN (ring 0), and `domain-is-pure` forbids that import.
+  - **Decision (main session, accepting the implementer's solution):** `brief/constants.ts` mirrors the ten values as its own named constants.
+  - **Drift guard:** `server/test/brief-caps.test.ts` imports the real exports from `intent/index.ts` and `repo-intel/index.ts` and fails when any mirror differs.
+  - Values no module has (issue label 200, blast summary 300, symbol kind 20, 50 symbols, the token caps) are brief constants.
+  - The token caps are computed in code from the character caps (`Math.ceil(chars / 2)`, a path `Math.ceil(chars / 3)`), not written as separate literals.
 
 ## Context found
 
@@ -103,6 +102,7 @@ the cited file and line through the URL.
   - `MAX_SCOPE_ITEMS` (8), `MAX_SCOPE_ITEM_CHARS` (200)
   - `MAX_RISK_AREAS` (5), `MAX_RISK_LABEL_CHARS` (80), `MAX_RISK_PATHS` (3), `MAX_RISK_PATH_RAW_CHARS` (300)
 - repo-intel `MAX_SIGNATURE_CHARS` (120) — `server/src/modules/repo-intel/constants.ts:53`, already public through `repo-intel/index.ts` (`export * from './constants.js'`).
+- dependency-cruiser classes `src/modules/<m>/constants.ts` as DOMAIN, together with `domain.ts` — `server/.dependency-cruiser.cjs:19`. So `domain-is-pure` applies to `brief/constants.ts`.
 - `BlastRadius` = `{ changed_symbols: { name, file, kind }[], downstream: { symbol, callers[], endpoints_affected[], crons_affected[] }[], summary, degraded?, reason?, caller_limit? }`. Endpoints and crons are attributed per symbol through its callers (`mapBlastResult`) — `server/src/vendor/shared/contracts/brief.ts`, `server/src/modules/blast/domain.ts`.
 - `BlastService` built inside the blast plugin — `server/src/modules/blast/routes.ts:20`; `forPull(ws, prId) → BlastRadius` (404 on unknown PR, `emptyBlast('no_data')` with no files) — `server/src/modules/blast/service.ts:20`.
 - Intent store `IntentRepository.get(prId)` built in the container's `intentService` — `server/src/platform/container.ts:212`; `intent/index.ts` exports only a type.
@@ -150,7 +150,7 @@ the cited file and line through the URL.
 | server + client | `vendor/shared/contracts/brief.ts` (both copies) | changed: `PrBrief`, new `ReviewFocusItem`, `BriefResponse` | server AC-8, AC-34 |
 | server | `platform/errors.ts` | changed: `UnprocessableError`, `UpstreamError` | server AC-10, AC-36 |
 | server | `modules/smart-diff/index.ts` | changed: export `latestReviewPerAgent` | server AC-17 |
-| server | `modules/intent/index.ts` | changed: export the nine M3 cap constants | server AC-41 |
+| server | `modules/intent/index.ts` | changed: export the nine M3 cap constants (read by the drift guard test) | server AC-41 |
 | server | `modules/agents/repository.ts` | changed: `enabledContextAttachments` | server AC-18, AC-26 |
 | server | `modules/brief/` (`constants`, `domain`, `ports`, `service`, `repository`, `routes`, `index`) | new | server AC-1…AC-41 except AC-39 |
 | server | `platform/container.ts`, `modules/blast/routes.ts` (wiring line), `modules/index.ts` | changed | server AC-5, AC-7, AC-14, AC-16 |
@@ -160,7 +160,7 @@ the cited file and line through the URL.
 | client | `pulls/[number]/_components/OverviewTab/_components/PrBriefCard/` | new | client AC-2…AC-12, AC-18, AC-20…AC-30 |
 | client | `OverviewTab`, `IntentCard` (+ `ReadyBody`) | changed | client AC-1, AC-13, AC-14, AC-19 |
 | client | `components/diff-viewer` (`DiffViewer`, `FileCard`, `CodeLine`, `helpers.ts`) | changed: optional `focus` | client AC-15, AC-16, AC-17 |
-| client | `pulls/[number]/page.tsx`, route `helpers.ts`, `DiffTab` | changed: `?tab=diff&file=&line=` | client AC-14, AC-15, AC-17 |
+| client | `pulls/[number]/page.tsx`, route `helpers.ts`, `DiffTab`, `SmartDiffGroup` | changed: `?tab=diff&file=&line=` | client AC-14, AC-15, AC-17 |
 | e2e | `specs/09-pr-brief.flow.json` | new | client AC-15, AC-16, AC-20 |
 
 ## Constraints applied
@@ -171,14 +171,18 @@ the cited file and line through the URL.
   - `repository.ts` alone imports Drizzle and `db/schema`.
   - `routes.ts` reads the context, calls one service method and does nothing else.
   - The service is built in `platform/container.ts` and never imports the container, not even as a type.
-- Constants for AC-41 — onion: `brief/domain.ts` (ring 0) may not import another module, so its functions take the caps as an argument (`InputCaps`). `brief/constants.ts` (ring 1) builds that object from the `intent/index.ts` and `repo-intel/index.ts` exports; a module's `constants.ts` may import another module's `index.ts`.
+- Constants for AC-41 — onion, `server/.dependency-cruiser.cjs:19`: a module's `constants.ts` is DOMAIN (ring 0), like `domain.ts`.
+  - `domain-is-pure` forbids it from importing another module, including that module's `index.ts`.
+  - `brief/constants.ts` therefore **mirrors** the ten caps owned by intent and repo-intel as its own named constants.
+  - `server/test/brief-caps.test.ts` imports the real exports and fails on drift. Tests are outside `deps:validate`.
+  - `brief/domain.ts` functions still take the caps as an argument (`InputCaps`).
 - No cross-module internals — `onion-architecture`:
   - blast is reached through `container.blastService` behind a port function;
   - intent through `container.intentStore.get`;
   - findings rule through `smart-diff/index.ts`;
-  - caps through `intent/index.ts` and `repo-intel/index.ts`;
   - attachments through `container.agentsRepo.enabledContextAttachments`;
   - clone read through `container.projectContextService.readForRun`;
+  - the cap values are mirrored (above) and checked against `intent/index.ts` / `repo-intel/index.ts` by the guard test only;
   - the brief writes only `pr_brief`.
 - Secret-backed adapters as resolvers — `onion-architecture`, server INSIGHTS 2026-11-26: `llm: (p) => container.llm(p)`, `model: (ws) => resolveFeatureModel(new SettingsRepository(db), ws, 'risk_brief')` — never a hardcoded model.
 - No status numbers in modules — onion grep `new AppError(..., NNN)`: 422 and 502 come from two new named classes in `platform/errors.ts`.
@@ -365,13 +369,14 @@ every case listed there.
   - server AC-17: findings come from each agent's latest review (M3 smart-diff rule).
   - server AC-18: direct attachments of enabled agents only; skill-inherited documents are neither included nor counted.
   - server AC-41: the intent caps are `MAX_TITLE_CHARS`, `MAX_INTENT_TEXT`, `MAX_SCOPE_ITEMS`, `MAX_SCOPE_ITEM_CHARS`, `MAX_RISK_AREAS`, `MAX_RISK_LABEL_CHARS`, `MAX_RISK_PATHS`, `MAX_RISK_PATH_RAW_CHARS` and `MAX_ISSUES` from the M3 intent. The symbol-name cap is repo-intel's `MAX_SIGNATURE_CHARS`, already exported by `repo-intel/index.ts` (no change there).
+  - These exports are consumed by the drift guard test `server/test/brief-caps.test.ts` (S3), not by `brief/constants.ts`, which mirrors the values because it is ring 0 (gap #18).
   - Onion: no numeric status in modules; another module only through its `index.ts` or a container-wired port; server INSIGHTS 2026-11-29 forbids a fourth copy of the latest-review rule.
 - Agent: implementer — Lane: server
 - Files: `server/src/platform/errors.ts`, `server/src/modules/smart-diff/index.ts`, `server/src/modules/intent/index.ts`, `server/src/modules/agents/repository.ts`
 - Do:
   - `errors.ts`: add `export class UnprocessableError extends AppError { constructor(code: string, message: string, details?: unknown) { super(code, message, 422, details) } }` and `export class UpstreamError extends AppError` (same signature, 502).
   - `smart-diff/index.ts`: `export { classifyFile, latestReviewPerAgent } from './domain.js';`.
-  - `intent/index.ts`: `export { MAX_TITLE_CHARS, MAX_INTENT_TEXT, MAX_SCOPE_ITEMS, MAX_SCOPE_ITEM_CHARS, MAX_RISK_AREAS, MAX_RISK_LABEL_CHARS, MAX_RISK_PATHS, MAX_RISK_PATH_RAW_CHARS, MAX_ISSUES } from './constants.js';` (values unchanged).
+  - `intent/index.ts`: `export { MAX_TITLE_CHARS, MAX_INTENT_TEXT, MAX_SCOPE_ITEMS, MAX_SCOPE_ITEM_CHARS, MAX_RISK_AREAS, MAX_RISK_LABEL_CHARS, MAX_RISK_PATHS, MAX_RISK_PATH_RAW_CHARS, MAX_ISSUES } from './constants.js';` (values unchanged; read by `server/test/brief-caps.test.ts`).
   - `AgentsRepository.enabledContextAttachments(workspaceId: string, repoId: string): Promise<{ agentId: string; path: string }[]>` — `agent_context_docs` inner join `agents` where `agents.workspace_id = ws`, `agent_context_docs.repo_id = repoId`, `agents.enabled = true`, ordered by `path`. It returns ids and paths only.
 - Tests: existing (tdd): `server/test/brief-sources.it.test.ts` — do not modify (run in S6's it check)
 - Skills: onion-architecture, drizzle-orm-patterns
@@ -415,25 +420,26 @@ every case listed there.
     - totals line and enum values ≤ 100 tokens; fixed instructions (system prompt, headings, fence markers, separators at maximum item counts) ≤ 2,000 tokens;
     - so the capped core is ≤ 7,000 tokens. None of these caps is listed in `trimmed`.
   - AC-3: stale when stored `head_sha` ≠ PR head.
+  - Ring rule for `constants.ts` (gap #18, decided by the main session): `server/.dependency-cruiser.cjs:19` classes `brief/constants.ts` as DOMAIN, and `domain-is-pure` forbids importing `intent/index.ts` or `repo-intel/index.ts` from it. The ten caps those modules own are therefore mirrored here, and `server/test/brief-caps.test.ts` fails when a mirror differs from the real export.
   - INSIGHTS: cap before regex (2026-11-29); bound-free LLM schema (2026-11-28); shared types in `domain.ts` (2026-11-26).
 - Agent: implementer — Lane: server
-- Files: `server/src/modules/brief/constants.ts` (new), `server/src/modules/brief/domain.ts` (new)
-- Do (`constants.ts`; every number named):
+- Files: `server/src/modules/brief/constants.ts` (new), `server/src/modules/brief/domain.ts` (new), `server/test/brief-caps.test.ts` (new; drift guard, added during the run and accepted by the main session)
+- Do (`constants.ts`; every number named; imports nothing from other modules):
   - `BRIEF_BUDGET_TOKENS = 8000`, `MAX_DESCRIPTION_CHARS = 4000`, `CUT_DESCRIPTION_CHARS = 1000`
   - `MAX_FILES_KEPT = 100`, `MAX_RANGES_PER_FILE = 20`, `MAX_SYMBOLS_LISTED = 50`, `MAX_SPECS = 3`
   - `MAX_RISKS = 5`, `MAX_FOCUS = 7`, `MAX_SUMMARY_CHARS = 800`, `MAX_TITLE_CHARS_OUT = 80`, `MAX_REASON_CHARS = 200` (output clamps, AC-33)
+  - mirrored caps, guarded by `brief-caps.test.ts`: `M3_MAX_TITLE_CHARS = 300`, `M3_MAX_INTENT_TEXT = 600`, `M3_MAX_SCOPE_ITEMS = 8`, `M3_MAX_SCOPE_ITEM_CHARS = 200`, `M3_MAX_RISK_AREAS = 5`, `M3_MAX_RISK_LABEL_CHARS = 80`, `M3_MAX_RISK_PATHS = 3`, `M3_MAX_RISK_PATH_RAW_CHARS = 300`, `M3_MAX_ISSUES = 5`, `REPO_INTEL_MAX_SIGNATURE_CHARS = 120`
   - brief-only input caps: `MAX_ISSUE_LABEL_CHARS = 200`, `MAX_BLAST_SUMMARY_CHARS = 300`, `MAX_SYMBOL_KIND_CHARS = 20`
   - `TOKENS_PER_CHAR_DIVISOR = 2`, `PATH_TOKENS_PER_CHAR_DIVISOR = 3`, `MAX_TOTALS_ENUM_TOKENS = 100`, `MAX_INSTRUCTION_TOKENS = 2000`
   - `BRIEF_INPUT_CAPS: InputCaps`:
-    - character caps — `title: MAX_TITLE_CHARS`, `intent: MAX_INTENT_TEXT`, `scopeItems: MAX_SCOPE_ITEMS`, `scopeItemChars: MAX_SCOPE_ITEM_CHARS`, `riskAreas: MAX_RISK_AREAS`, `riskLabelChars: MAX_RISK_LABEL_CHARS`, `riskPaths: MAX_RISK_PATHS`, `riskPathChars: MAX_RISK_PATH_RAW_CHARS`, `issues: MAX_ISSUES`, `issueLabelChars: MAX_ISSUE_LABEL_CHARS`, `blastSummaryChars: MAX_BLAST_SUMMARY_CHARS`, `symbolNameChars: MAX_SIGNATURE_CHARS`, `symbolFileChars: MAX_RISK_PATH_RAW_CHARS`, `symbolKindChars: MAX_SYMBOL_KIND_CHARS`;
+    - character caps from the mirrored and brief-only constants — `title`, `intent`, `scopeItems`, `scopeItemChars`, `riskAreas`, `riskLabelChars`, `riskPaths`, `riskPathChars`, `issues`, `issueLabelChars`, `blastSummaryChars`, `symbolNameChars` (`REPO_INTEL_MAX_SIGNATURE_CHARS`), `symbolFileChars` (`M3_MAX_RISK_PATH_RAW_CHARS`), `symbolKindChars`;
     - `tokens` — each derived as `Math.ceil(chars / TOKENS_PER_CHAR_DIVISOR)`, the risk path as `Math.ceil(chars / PATH_TOKENS_PER_CHAR_DIVISOR)`, the description from `CUT_DESCRIPTION_CHARS`.
-
-    Imports: the intent names from `../intent/index.js`, `MAX_SIGNATURE_CHARS` from `../repo-intel/index.js`.
   - `BRIEF_TIMEOUT_MS = 60_000`, `BRIEF_MAX_TOKENS = 2000`, `BRIEF_MAX_TOKENS_REASONING = 16_000`, `BRIEF_TEMPERATURE = 0.2`
   - `BRIEF_SCHEMA_NAME = 'PrBriefGeneration'`
   - `FINDING_SEVERITY_RANK` (CRITICAL 0, WARNING 1, SUGGESTION 2)
   - fixed fence labels: `pr-title`, `pr-description`, `issue`, `intent`, `project-doc`, `finding`, `file-path`, `blast`
   - the `MISSING` / `TRIMMED` value lists from "Contracts and data"
+- Do (`server/test/brief-caps.test.ts`): `server AC-41: the mirrored caps equal the M3 intent and repo-intel constants`. It imports `* from '../src/modules/intent/index.js'`, `MAX_SIGNATURE_CHARS` from `../src/modules/repo-intel/index.js` and the brief constants, and asserts each of the ten mirrors equals its source.
 - Do (`domain.ts`, pure, exported; every function that measures takes `count: (text: string) => number`):
   - `BriefGeneration` Zod schema (bound-free): `{ summary: string, risks: { kind: string, title: string, explanation: string, severity: RiskSeverity, file_refs: string[] }[], review_focus: { file: string, line: number, reason: string }[] }`.
   - `type InputCaps` (fields as above, declared here because `constants.ts` and the service both use it).
@@ -472,10 +478,10 @@ every case listed there.
     - specs: attached 0 → `specs:none_attached`; not cloned → `specs:no_clone`; attached but none read → `specs:none_attached`
   - `isStaleBrief(brief: PrBrief, headSha: string): boolean`.
   - `outputTokenCap(model: string): number` — strips a `vendor/` prefix, tests `^(gpt-5|o1|o3|o4)`.
-- Tests: existing (tdd): `server/test/brief-domain.test.ts` — do not modify
+- Tests: existing (tdd): `server/test/brief-domain.test.ts` — do not modify; drift guard: `server/test/brief-caps.test.ts`
 - Skills: onion-architecture, zod, security
 - Depends on: S2
-- Check: `scripts/check.sh server typecheck deps test -- test/brief-domain.test.ts` (S4's cases in the same file may still fail; that is expected until S4)
+- Check: `scripts/check.sh server typecheck deps test -- test/brief-domain.test.ts test/brief-caps.test.ts` (S4's cases in `brief-domain.test.ts` may still fail; that is expected until S4)
 - Commit: C2
 
 ### S4. Brief domain — output validation and clamping
@@ -774,10 +780,11 @@ every case listed there.
 - Files:
   - `.../[number]/page.tsx`, `.../[number]/helpers.ts`
   - `.../_components/DiffTab/DiffTab.tsx`, `.../DiffTab/helpers.ts`
+  - `client/src/app/repos/[repoId]/pulls/[number]/_components/SmartDiffGroup/SmartDiffGroup.tsx` (pass-through of `focus` to its `DiffViewer`; gap #39)
 - Do:
   - Route `helpers.ts`: `diffDeepLinkQuery(current: string, file: string, line: number | null): string` (sets `tab=diff`, `file`, `line` or deletes `line`, keeps other params) and `readDiffFocus(params: URLSearchParams): DiffFocus | null` (a `line` that is not a positive integer → null).
   - `page.tsx`: `onOpenFile` = `router.replace(\`/repos/${repoId}/pulls/${number}?${diffDeepLinkQuery(search.toString(), file, line)}\`)` passed to `OverviewTab`; `focus={readDiffFocus(search)}` passed to `DiffTab`.
-  - `DiffTab`: prop `focus?: DiffFocus | null`. `helpers.ts` gets `groupHoldsFocus(groupFiles, focus): boolean`; the group's `open` = `groupOpen[role] ?? (groupHoldsFocus(...) || isGroupOpenByDefault(...))`. `focus` is passed to every `DiffViewer`.
+  - `DiffTab`: prop `focus?: DiffFocus | null`. `helpers.ts` gets `groupHoldsFocus(groupFiles, focus): boolean`; the group's `open` = `groupOpen[role] ?? (groupHoldsFocus(...) || isGroupOpenByDefault(...))`. `focus` is passed to every `DiffViewer`, including the ones `SmartDiffGroup` renders (it takes an optional `focus` prop and hands it to its `DiffViewer`).
 - Tests: existing (tdd): `.../[number]/helpers.test.ts`, `.../DiffTab/DiffTab.test.tsx` — do not modify
 - Skills: frontend-architecture, next-best-practices, react-best-practices
 - Depends on: S10, S11
@@ -820,7 +827,7 @@ files listed. Message suffix: `(M5, SPEC-03)`.
 |---|---|---|
 | C0 | `docs(pr-brief): spec and plan` | `server/specs/M5-pr-brief.md`, `client/specs/M5-pr-brief.md`, `server/specs/README.md`, `client/specs/README.md`, `docs/plans/m5-pr-brief.md`, `docs/plans/m5-pr-brief.cross-model-review.md` — **docs only, first, before any feature code** |
 | C1 | `feat(shared): PrBrief with summary and review_focus` | S1 + T1 (`brief.ts` ×2, `server/test/brief-contract.test.ts`) |
-| C2 | `feat(brief): input caps, prompt facts, token budget and output validation` | S2, S3, S4 + `server/test/brief-domain.test.ts` |
+| C2 | `feat(brief): input caps, prompt facts, token budget and output validation` | S2, S3, S4 + `server/test/brief-domain.test.ts`, `server/test/brief-caps.test.ts` |
 | C3 | `feat(brief): brief service, store and routes` | S5, S6 + `server/test/brief-service.test.ts`, `brief.it.test.ts`, `brief-sources.it.test.ts` |
 | C4 | `feat(seed): stored brief on demo PR #483` | S7 + `server/test/brief-seed.it.test.ts` |
 | C5 | `feat(pr-brief): PR Brief block and Files changed deep link` | S8–S12 + their T4 tests |
@@ -877,7 +884,7 @@ Server tests are in `server/test/`. Client paths are shortened: `PBC` = `.../Ove
 | server AC-38 | security | S5 | `brief-service.test.ts › server AC-38` | unit | C3 |
 | server AC-39 | answer 19 | S7 | `brief-seed.it.test.ts › server AC-39` (idempotent; existing brief untouched, F8) | it | C4 |
 | server AC-40 | budget last cuts | S3, S4, S5 | `brief-domain.test.ts › server AC-40` (a) ranges/files, (b) 600 symbols; `brief-service.test.ts › server AC-40` | unit | C2, C3 |
-| server AC-41 | input caps (SI-1, extended) | S2, S3, S5 | `brief-domain.test.ts › server AC-41` (a) character caps + instructions ≤ 2,000, (b) dense text | unit | C2 |
+| server AC-41 | input caps (SI-1, extended) | S2, S3, S5 | `brief-domain.test.ts › server AC-41` (a) character caps + instructions ≤ 2,000, (b) dense text; `brief-caps.test.ts › server AC-41` (mirrored caps equal the M3 intent and repo-intel constants, gap #18) | unit | C2 |
 | client AC-1 | G8 | S10 | `OT/OverviewTab.test.tsx › client AC-1` | component | C5 |
 | client AC-2 | `BriefEmpty` | S9 | `PBC/PrBriefCard.test.tsx › client AC-2` | component | C5 |
 | client AC-3 | flow step 2 | S8, S9 | `PBC/PrBriefCard.test.tsx › client AC-3` | component | C5 |
@@ -953,6 +960,7 @@ P3, the verifier reports them as open.
 
 Per file (the test-writer writes every case listed):
 - `server/test/brief-contract.test.ts` — full `PrBrief` and `BriefResponse` parse; `missing: ['other:new']` parses; non-integer focus line fails; old `intent/blast/history` keys are not in the parsed output. Covers server AC-8, AC-34.
+- `server/test/brief-caps.test.ts` (drift guard, gap #18; written during the run, accepted by the main session) — each of the ten mirrored caps in `brief/constants.ts` equals its export from `intent/index.ts` or `repo-intel/index.ts`. Covers server AC-41.
 - `server/test/brief-domain.test.ts` — pure. Every budget and token-cap case uses one real `TiktokenTokenizer`'s `count`, passed both to the code under test and to `promptTokens` for the assertion, on the final `messages` (F5).
   - AC-11: a patch with `SENTINEL_HUNK_BODY` absent from the rendered messages.
   - AC-12 to AC-16 per their Verify lines. AC-15 includes a 64 KB `\r` body rendering under 50 ms.
@@ -1060,7 +1068,7 @@ server's shared copy.
 - A workspace with only an OpenRouter key gets 409 until a `risk_brief` model is chosen (server spec code fact). This is expected.
 - `AbortSignal.timeout` aborts the SDK request; the adapters surface it as an SDK abort error, which the service maps to 502 `brief_failed` like any other failure.
 - The in-flight map is per process. Two API processes could each generate once, which is acceptable for a local-first app.
-- Exporting the intent caps from `intent/index.ts` couples the brief to those numbers by design (server AC-41 names them). A future change to an intent cap changes the brief's cap too. The token caps follow automatically, because they are derived from the character caps.
+- The ten mirrored caps in `brief/constants.ts` duplicate values owned by intent and repo-intel (gap #18). Ring 0 cannot import them, so `server/test/brief-caps.test.ts` is the only link: a change to an intent or repo-intel cap fails that test until the mirror is updated. The token caps follow automatically, because they are derived from the character caps.
 - If the tokenizer's BPE fails to load, `TiktokenTokenizer` falls back to `ceil(chars / 4)`, and the ≤ 8,000 guarantee then holds only for that estimate. This is existing behaviour of the shared adapter, out of this plan's scope; the tests run with the real encoder.
 
 ## Out of scope
