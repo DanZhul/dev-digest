@@ -61,6 +61,8 @@ disable the control that clears the active filter.
 - 2026-11-29 — Do not use seeded PR #482 on a long-lived dev database to check findings on Files changed: once the agents have been re-run on it and found nothing, each agent's latest review is empty, so the tab (like the list's FINDINGS column) shows no dots and no cards. Use a PR that has findings in its latest reviews, or a fresh database (the hermetic e2e one), where only the seeded reviews exist. Evidence: client/src/app/repos/[repoId]/pulls/helpers.ts:15
 - 2026-12-05 — Running `pnpm build` while `./scripts/dev.sh` is up overwrites `client/.next` under `next dev`; every page then fails with `Cannot find module './NNN.js'` in `_document.js`. Don't build during a dev session (rely on `pnpm typecheck`/tests), or stop dev.sh, delete `client/.next` and start it again (stopping the web stops the API too, dev.sh traps EXIT). Evidence: scripts/dev.sh:110
 
+- 2026-12-06 — In a Project Context page test, clicking the folder of the default first document to "open" it: the default document auto-expands its ancestors, so the click closes the folder. Click a row inside the already-open folder instead. Evidence: client/src/app/repos/[repoId]/context/_components/ProjectContextView/ProjectContextView.test.tsx:105
+
 ## Codebase Patterns
 
 <!-- Conventions and structure that are not obvious from one file. -->
@@ -80,6 +82,8 @@ disable the control that clears the active filter.
 - 2026-11-29 — `renderWithProviders` only provides the namespaces listed in `MESSAGES` (src/test/render.tsx); a new `messages/en/<ns>.json` or a component newly using another namespace fails with missing-message errors until the import is added there. Evidence: client/src/test/render.tsx:14
 - 2026-11-29 — The shared `diff-viewer` knows no `prReview` namespace and no severity rank: a route that wants to show findings passes `findings: DiffFindingsApi` (cards through `renderCard`, every string already translated, findings most severe first). With no `findings` prop the viewer renders as before, which keeps `VersionDiffModal` and `smoke.test.tsx` (only `shell` messages) green. Evidence: client/src/components/diff-viewer/findings.ts:1
 
+- 2026-12-06 — A `_components` child folder may not import its parent folder's `constants.ts` or `helpers.ts`: depcruise rule `component-folder-entered-through-index` fails `pnpm deps:validate`. Pass the derived values in as props (the panel computes `name`/`dir` for `ContextDocRow`), or keep a child-only constant in the child's own `constants.ts`. Evidence: client/src/components/context-docs/_components/ContextDocRow/constants.ts:4
+
 ## Tool & Library Notes
 
 <!-- Quirks of dependencies and tooling. -->
@@ -93,6 +97,14 @@ disable the control that clears the active filter.
 
 - 2026-11-29 — `@testing-library/user-event` is not a dependency of `client/`; component tests click with `fireEvent` from `@testing-library/react` (do not add the package for one test). Evidence: client/src/app/settings/[section]/_components/SettingsView/_components/SettingsApiKeys/SettingsApiKeys.test.tsx:1
 - 2026-12-05 — `renderWithProviders` mounts `ToastProvider`, which renders its own `role="status"` region, so `getByRole("status")` in a card test matches two elements. Assert a banner by its text (or scope with `within`). Evidence: client/src/test/render.tsx:27
+
+- 2026-12-06 — `mockApi` (`src/test/render.tsx`) records the URL pathname only, so a query string such as `?repoId=` cannot be asserted from its calls. To assert a query, read the full URLs from `vi.mocked(fetch).mock.calls`. Evidence: client/src/components/context-docs/ContextDocsPanel.test.tsx:66
+
+- 2026-12-06 — The `@devdigest/ui` `Tabs` primitive renders plain buttons with no `role="tab"` or `aria-selected`, so `getByRole('tab')` finds nothing. In tests find tabs as buttons and read the selected one from `style.borderBottom` (accent colour). Evidence: client/src/app/agents/[id]/_components/AgentEditor/AgentEditor.test.tsx:104
+
+- 2026-12-06 — The client tsconfig has `noUncheckedIndexedAccess`, so a test that does `const x = arr[0]; x.kind` passes in vitest but fails `pnpm typecheck` (TS18048). Write `arr[0]?.` in tests, and run typecheck, not only vitest, after writing a test file. Evidence: client/src/app/repos/[repoId]/context/helpers.test.ts:43
+
+- 2026-12-06 — `Icon` from `@devdigest/ui` is an object of components (`<Icon.Folder />`), not a component with a `name` prop. `<Icon name=… />` passes typecheck and fails at render with "Element type is invalid". Evidence: client/src/vendor/ui/icons.tsx:116
 
 ## Decisions
 
@@ -136,6 +148,10 @@ disable the control that clears the active filter.
 - 2026-11-29 — M3 Smart Diff (client): Files changed groups files by role (`SmartDiffGroup`, `DiffOrderToggle`, `useSmartDiff`) and shows each agent's latest findings in the diff (bar, label, dot, `FindingCard`, end-of-file block); sticky group header (S19) skipped: `PrDetailHeader` is sticky with a wrapping height, so a correct `top` needs measuring. Not checked live; `pnpm build` and e2e were not run (shared `client/.next`).
 - 2026-11-29 — Corrects the M3 Smart Diff note above ("Not checked live"): the main session checked it on the dev stack on four real PRs (DanZhul/dev-digest #7 and #1, upstream #273 and #13) — five groups, docs and boilerplate collapsed, lock files in Boilerplate, dot next to the path, bar and label, one card per finding (three on one line), the hide toggle, Original order with no request. Accept / Dismiss were not clicked on real findings (the action cannot be undone in the UI); `pnpm build` and e2e are still not run locally.
 - 2026-12-05 — M4 Blast Radius (Overview card, tree/graph, resync, prior PRs): checked live on DanZhul/dev-digest #17 (58 symbols, capped at 20 callers) before the dev .next broke; caller-less symbols now fold into one line because a large PR rendered dozens of empty sections.
+
+- 2026-12-06 — Built M5 Project Context Folder (client) through `/run-plan`: `components/context-docs` panel, agent and skill Context tabs, `lib/hooks/context.ts`, `lib/list-order.ts`, trace drawer per-document tokens/status/commit. Unit lanes green; `pnpm build` and e2e flows 03/08 not run (dev stack was up).
+
+- 2026-12-06 — Built the Project Context page (SPEC-02, client) through `/run-plan`: sidebar entry with `aria-current`, `/repos/:repoId/context` with a document tree, filter, Markdown preview, `?path=` selection, Refresh and "Used by N agents"; list helpers moved to `src/lib/context-docs.ts`. Unit lanes green; `pnpm build` and e2e not run (dev stack was up).
 
 ## Open Questions
 
