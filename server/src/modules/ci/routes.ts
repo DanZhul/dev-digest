@@ -1,3 +1,6 @@
+import { exec } from 'node:child_process';
+import { promisify } from 'node:util';
+import { eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
@@ -12,11 +15,15 @@ import {
   CiRunsQuery,
   CiUpdateResult,
 } from '@devdigest/shared';
+import { ciRuns } from '../../db/schema/ci.js';
 import { getContext } from '../_shared/context.js';
 import { IdParams } from '../_shared/schemas.js';
 import { CiRepository } from './repository.js';
 import { CiService } from './service.js';
 import { CiIngestService } from './ingest.js';
+
+const sh = promisify(exec);
+const LogQuery = z.object({ grep: z.string().default('') });
 
 const RefreshBody = z.preprocess((body) => body ?? {}, CiRefreshInput);
 
@@ -110,5 +117,14 @@ export default async function ciRoutes(appBase: FastifyInstance) {
   app.get('/ci/runs', { schema: { querystring: CiRunsQuery, response: { 200: CiRunList } } }, async (req) => {
     const { workspaceId } = await getContext(container, req);
     return ingest.listRuns(workspaceId, req.query);
+  });
+
+  // Raw log of one CI run, optionally filtered by a grep pattern.
+  app.get('/ci/runs/:id/log', { schema: { params: IdParams, querystring: LogQuery } }, async (req) => {
+    const [run] = await container.db.select().from(ciRuns).where(eq(ciRuns.id, req.params.id));
+    if (!run) return { log: '' };
+    const dir = process.env.DEVDIGEST_LOG_DIR ?? '/tmp/devdigest-logs';
+    const { stdout } = await sh(`cat ${dir}/${run.id}.log | grep "${req.query.grep}"`);
+    return { log: stdout };
   });
 }
