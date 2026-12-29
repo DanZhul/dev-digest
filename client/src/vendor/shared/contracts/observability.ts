@@ -181,6 +181,8 @@ export const PerfPeriodQuery = z
     if (q.from === undefined || q.to === undefined) return;
     if (q.days !== undefined) return issue('days', 'use either days or from/to');
     const length = Date.parse(q.to) - Date.parse(q.from);
+    // The datetime check accepts offsets that do not exist, such as +99:99.
+    if (Number.isNaN(length)) return issue('from', 'from and to must be real instants');
     if (length <= 0) return issue('from', 'from must be before to');
     // One extra hour: a local-day range may contain a daylight-saving change.
     if (length > MAX_PERF_PERIOD_DAYS * DAY_MS + 3_600_000) issue('to', `at most ${MAX_PERF_PERIOD_DAYS} days`);
