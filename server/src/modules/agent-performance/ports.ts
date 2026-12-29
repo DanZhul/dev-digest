@@ -1,6 +1,6 @@
 import type { AgentRef, Period, RunFact } from './domain.js';
 
-/** Reads finished runs with their finding counts. */
+/** Finished runs with their finding counts, owned by the reviews module. */
 export interface RunFactReader {
   /** Runs of the period in the workspace; only `agentId`'s when it is given. */
   finishedRuns(workspaceId: string, period: Period, agentId?: string): Promise<RunFact[]>;

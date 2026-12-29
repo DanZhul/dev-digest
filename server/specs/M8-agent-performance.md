@@ -60,7 +60,8 @@ not (no tab, no route, only draft contracts), so it is built here, on the same r
 
 ## Module interactions
 
-- Module: `src/modules/agent-performance/` (new). Agent names come from the agents repository through a port.
+- Module: `src/modules/agent-performance/` (new). Runs and
+  agent names come from the reviews and agents repositories through ports.
 - Routes: `GET /agents/performance` → `AgentPerf`, `GET /agents/:id/stats` → `AgentStats`; query `PerfPeriodQuery`.
 - Tables read: `agent_runs`, `reviews`, `findings`. No table is written; no migration.
 

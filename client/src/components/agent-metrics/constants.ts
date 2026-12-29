@@ -16,5 +16,4 @@ export const SEGMENT_COLORS = [
 /** Deleted agents, and runs with no recorded model. */
 export const UNKNOWN_SEGMENT_COLOR = "var(--stale)";
 
-export const SEVERITIES = ["CRITICAL", "WARNING", "SUGGESTION"] as const;
 export const RUN_STATUSES = ["done", "failed", "cancelled"] as const;

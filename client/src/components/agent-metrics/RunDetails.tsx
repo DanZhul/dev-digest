@@ -5,7 +5,8 @@
 import React from "react";
 import { useTranslations } from "next-intl";
 import type { RunMetrics } from "@devdigest/shared";
-import { RUN_STATUSES, SEVERITIES } from "./constants";
+import { SEVERITY_ORDER } from "@/lib/severity";
+import { RUN_STATUSES } from "./constants";
 import { s } from "./styles";
 
 export function RunDetails({ metrics: m }: { metrics: RunMetrics }) {
@@ -19,7 +20,7 @@ export function RunDetails({ metrics: m }: { metrics: RunMetrics }) {
       </div>
       <div>
         <dt style={s.dt}>{t("findings", { count: m.findings_total })}</dt>
-        <dd style={s.dd}>{SEVERITIES.map((sev) => t(`severity.${sev}`, { count: m.findings_by_severity[sev] })).join(" · ")}</dd>
+        <dd style={s.dd}>{SEVERITY_ORDER.map((sev) => t(`severity.${sev}`, { count: m.findings_by_severity[sev] })).join(" · ")}</dd>
         {m.ci_runs > 0 && <dd style={s.dd}>{t("ciFindings")}</dd>}
       </div>
       <div>

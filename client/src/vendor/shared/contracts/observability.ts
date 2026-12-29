@@ -173,14 +173,17 @@ export const PerfPeriodQuery = z
     to: z.string().datetime({ offset: true }).optional(),
   })
   .superRefine((q, ctx) => {
-    const issue = (message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, message });
-    if ((q.from === undefined) !== (q.to === undefined)) return issue('from and to go together');
+    const issue = (field: 'days' | 'from' | 'to', message: string) =>
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: [field], message });
+    if ((q.from === undefined) !== (q.to === undefined)) {
+      return issue(q.from === undefined ? 'from' : 'to', 'from and to go together');
+    };
     if (q.from === undefined || q.to === undefined) return;
-    if (q.days !== undefined) return issue('use either days or from/to');
+    if (q.days !== undefined) return issue('days', 'use either days or from/to');
     const length = Date.parse(q.to) - Date.parse(q.from);
-    if (length <= 0) return issue('from must be before to');
+    if (length <= 0) return issue('from', 'from must be before to');
     // One extra hour: a local-day range may contain a daylight-saving change.
-    if (length > MAX_PERF_PERIOD_DAYS * DAY_MS + 3_600_000) issue(`at most ${MAX_PERF_PERIOD_DAYS} days`);
+    if (length > MAX_PERF_PERIOD_DAYS * DAY_MS + 3_600_000) issue('to', `at most ${MAX_PERF_PERIOD_DAYS} days`);
   });
 export type PerfPeriodQuery = z.infer<typeof PerfPeriodQuery>;
 

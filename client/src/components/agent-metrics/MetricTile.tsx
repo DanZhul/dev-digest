@@ -1,4 +1,6 @@
-/* MetricTile — one headline number with a label, an optional visual and a note. */
+/* MetricTile — one headline number with a label, an optional visual and a note.
+   Not the design system's MetricCard: that one has no place for the note (the
+   denominator) or a custom visual, and it colours any rise as good, cost too. */
 import React from "react";
 import { s } from "./styles";
 

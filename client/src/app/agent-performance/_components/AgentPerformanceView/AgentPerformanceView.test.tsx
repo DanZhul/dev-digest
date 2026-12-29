@@ -83,7 +83,7 @@ describe("AgentPerformanceView", () => {
     mockApi(() => perf());
     renderWithProviders(<AgentPerformanceView />);
     await screen.findByRole("table", { name: "Performance by agent" });
-    const row = screen.getByRole("link", { name: "View stats of Idle Reviewer" }).closest("tr")!;
+    const row = screen.getByRole("row", { name: /Idle Reviewer/ });
     expect(within(row).getAllByRole("cell").map((c) => c.textContent)).toEqual(["Idle Reviewer", "0", "—", "—", "—", "—", "View"]);
   });
 

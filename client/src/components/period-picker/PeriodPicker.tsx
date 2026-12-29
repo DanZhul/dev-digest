@@ -16,6 +16,8 @@ function CustomRange({ value, onChange }: Props) {
   const [from, setFrom] = React.useState(value.from);
   const [to, setTo] = React.useState(value.to);
   const error = rangeError(from, to);
+  const errorId = React.useId();
+  const invalid = { "aria-invalid": error !== null, "aria-describedby": error ? errorId : undefined };
   return (
     <form
       style={s.range}
@@ -24,13 +26,13 @@ function CustomRange({ value, onChange }: Props) {
         if (!error) onChange({ kind: "custom", from, to });
       }}
     >
-      <TextInput type="date" aria-label={t("from")} value={from} onChange={setFrom} />
-      <TextInput type="date" aria-label={t("to")} value={to} onChange={setTo} />
+      <TextInput type="date" aria-label={t("from")} value={from} onChange={setFrom} {...invalid} />
+      <TextInput type="date" aria-label={t("to")} value={to} onChange={setTo} {...invalid} />
       <Button type="submit" disabled={error !== null}>
         {t("apply")}
       </Button>
       {error && (
-        <span role="alert" style={s.error}>
+        <span id={errorId} role="alert" style={s.error}>
           {t(`error.${error}`)}
         </span>
       )}

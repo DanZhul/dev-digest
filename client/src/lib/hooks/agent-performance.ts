@@ -9,7 +9,11 @@ import { api } from "../api";
 import { queryKeys } from "./query-keys";
 
 function search(query: PerfPeriodQuery): string {
-  return new URLSearchParams(query as Record<string, string>).toString();
+  const sp = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined) sp.set(key, value);
+  }
+  return sp.toString();
 }
 
 export function useAgentPerformance(query: PerfPeriodQuery | null) {

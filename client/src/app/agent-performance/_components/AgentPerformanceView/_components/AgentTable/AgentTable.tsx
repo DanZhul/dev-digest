@@ -7,12 +7,11 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Icon } from "@devdigest/ui";
 import { MIN_ACCEPT_DECISIONS, type AgentMetrics } from "@devdigest/shared";
-import { AcceptRate, RunDetails } from "@/components/agent-metrics";
+import { AcceptRate, RunAge, RunDetails } from "@/components/agent-metrics";
 import { NO_VALUE } from "@/lib/eval-metrics";
 import { formatCost } from "@/lib/format-cost";
 import { formatSeconds } from "@/lib/format-duration";
 import { agentStatsHref, type PerfPeriodFilter } from "@/lib/perf-period";
-import { relativeAge } from "@/lib/relative-time";
 import { COLUMNS, DEFAULT_SORT } from "./constants";
 import { nextSort, sortAgents } from "./helpers";
 import { s } from "./styles";
@@ -21,7 +20,6 @@ function AgentRow({ agent, period }: { agent: AgentMetrics; period: PerfPeriodFi
   const t = useTranslations("agentPerformance");
   const [open, setOpen] = React.useState(false);
   const detailsId = React.useId();
-  const age = relativeAge(agent.last_run_at);
   const Chevron = open ? Icon.ChevronDown : Icon.ChevronRight;
   return (
     <>
@@ -48,11 +46,11 @@ function AgentRow({ agent, period }: { agent: AgentMetrics; period: PerfPeriodFi
           {formatCost(agent.avg_cost_usd)}
         </td>
         <td className="tnum" style={s.td}>
-          {agent.avg_latency_ms === null ? NO_VALUE : formatSeconds(agent.avg_latency_ms)}
+          {formatSeconds(agent.avg_latency_ms)}
         </td>
         <td style={s.td}>{agent.runs === 0 ? NO_VALUE : <AcceptRate metrics={agent} previous={agent.previous_accept_rate} />}</td>
-        <td style={{ ...s.td, ...s.muted }}>
-          {age === null ? NO_VALUE : age.unit === "now" ? t("age.now") : t(`age.${age.unit}`, { value: age.value })}
+        <td style={s.tdMuted}>
+          <RunAge at={agent.last_run_at} />
         </td>
         <td style={s.td}>
           <Link href={agentStatsHref(agent.agent_id, period)} aria-label={t("table.viewLabel", { name: agent.agent_name })} style={s.link}>

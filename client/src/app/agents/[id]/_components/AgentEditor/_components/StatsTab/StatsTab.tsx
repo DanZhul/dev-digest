@@ -7,28 +7,24 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Badge, EmptyState, ErrorState, SectionLabel, Skeleton, Sparkline } from "@devdigest/ui";
 import type { AgentStats } from "@devdigest/shared";
-import { AcceptRate, CostBreakdown, CostNote, MetricTile, RunDetails } from "@/components/agent-metrics";
+import { AcceptRate, CostBreakdown, CostNote, MetricTile, RunAge, RunDetails } from "@/components/agent-metrics";
 import { PeriodPicker } from "@/components/period-picker";
-import { NO_VALUE } from "@/lib/eval-metrics";
 import { formatCost } from "@/lib/format-cost";
 import { formatSeconds } from "@/lib/format-duration";
 import { useAgentStats } from "@/lib/hooks";
 import { parsePeriod, toPerfQuery, withPeriod, type PeriodKind } from "@/lib/perf-period";
-import { relativeAge } from "@/lib/relative-time";
 import { s } from "./styles";
 
 function StatsBody({ stats, kind }: { stats: AgentStats; kind: PeriodKind }) {
   const t = useTranslations("agentPerformance");
   const short = t(`period.short.${kind}`);
-  const age = relativeAge(stats.last_run_at);
-  const when = age && (age.unit === "now" ? t("age.now") : t(`age.${age.unit}`, { value: age.value }));
   return (
     <>
       <div style={s.row}>
         <MetricTile
           label={t("summary.totalRuns", { period: short })}
           aside={<Sparkline data={stats.trend.map((p) => p.value)} />}
-          note={when && t("summary.lastRun", { when })}
+          note={t.rich("summary.lastRun", { when: () => <RunAge at={stats.last_run_at} /> })}
         >
           {stats.runs}
         </MetricTile>
@@ -43,7 +39,7 @@ function StatsBody({ stats, kind }: { stats: AgentStats; kind: PeriodKind }) {
           {formatCost(stats.avg_cost_usd)}
         </MetricTile>
         <MetricTile label={t("summary.avgDuration")} note={t("summary.doneRuns", { count: stats.runs_by_status.done })}>
-          {stats.avg_latency_ms === null ? NO_VALUE : formatSeconds(stats.avg_latency_ms)}
+          {formatSeconds(stats.avg_latency_ms)}
         </MetricTile>
         <MetricTile label={t("summary.acceptRate")}>
           <span style={s.accept}>

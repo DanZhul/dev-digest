@@ -19,6 +19,7 @@ describe("StatsTab", () => {
     mockApi(() => ({ ...agentMetrics(), period }));
     renderWithProviders(<StatsTab agentId="ag1" />);
     expect(within(await screen.findByRole("region", { name: "Total runs (30d)" })).getByText("4")).toBeInTheDocument();
+    expect(screen.getByText(/^Last run/)).toHaveTextContent(/ago|just now/);
     expect(within(screen.getByRole("region", { name: "Avg duration" })).getByText("6.2s")).toBeInTheDocument();
     expect(within(screen.getByRole("region", { name: "Accept rate" })).getByText("8 of 10")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Period"), { target: { value: "1d" } });

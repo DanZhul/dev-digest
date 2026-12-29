@@ -37,7 +37,7 @@
     "costCoverage": "Known for {known} of {runs} runs",
     "costChange": "{change} vs previous period",
     "doneRuns": "{count, plural, one {# completed run} other {# completed runs}}",
-    "lastRun": "Last run {when}"
+    "lastRun": "Last run <when></when>"
   },
   "accept": {
     "ratio": "{accepted} of {decisions}",

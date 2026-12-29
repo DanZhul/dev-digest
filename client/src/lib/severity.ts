@@ -12,10 +12,11 @@ export const SEV_COLOR: Record<string, string> = {
 /** Fallback colour for an unknown severity. */
 export const SEV_COLOR_FALLBACK = "var(--text-muted)";
 
-const SEVERITY_ORDER = ["CRITICAL", "WARNING", "SUGGESTION"];
+/** Every severity, most severe first. */
+export const SEVERITY_ORDER = ["CRITICAL", "WARNING", "SUGGESTION"] as const;
 
 /** Sort key: 0 for the most severe; an unknown severity ranks last. */
 export function severityRank(severity: string): number {
-  const i = SEVERITY_ORDER.indexOf(severity);
+  const i = SEVERITY_ORDER.findIndex((s) => s === severity);
   return i === -1 ? SEVERITY_ORDER.length : i;
 }

@@ -26,6 +26,12 @@ export const s = {
       color: active ? "var(--text-primary)" : "var(--text-muted)",
     }) satisfies CSSProperties,
   td: { padding: "12px 14px", borderTop: "1px solid var(--border)", whiteSpace: "nowrap" } satisfies CSSProperties,
+  tdMuted: {
+    padding: "12px 14px",
+    borderTop: "1px solid var(--border)",
+    whiteSpace: "nowrap",
+    color: "var(--text-muted)",
+  } satisfies CSSProperties,
   agent: { display: "flex", alignItems: "center", gap: 10, fontWeight: 600 } satisfies CSSProperties,
   expand: {
     display: "inline-flex",
