@@ -7,7 +7,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Badge, EmptyState, ErrorState, SectionLabel, Skeleton, Sparkline } from "@devdigest/ui";
 import type { AgentStats } from "@devdigest/shared";
-import { AcceptRate, CostBreakdown, CostNote, MetricTile, RunAge, RunDetails } from "@/components/agent-metrics";
+import { AcceptRateTile, CostBreakdown, CostNote, MetricTile, RunAge, RunDetails } from "@/components/agent-metrics";
 import { PeriodPicker } from "@/components/period-picker";
 import { formatCost } from "@/lib/format-cost";
 import { formatSeconds } from "@/lib/format-duration";
@@ -41,11 +41,7 @@ function StatsBody({ stats, kind }: { stats: AgentStats; kind: PeriodKind }) {
         <MetricTile label={t("summary.avgDuration")} note={t("summary.doneRuns", { count: stats.runs_by_status.done })}>
           {formatSeconds(stats.avg_latency_ms)}
         </MetricTile>
-        <MetricTile label={t("summary.acceptRate")}>
-          <span style={s.accept}>
-            <AcceptRate metrics={stats} previous={stats.previous_accept_rate} />
-          </span>
-        </MetricTile>
+        <AcceptRateTile label={t("summary.acceptRate")} metrics={stats} previous={stats.previous_accept_rate} />
       </div>
       <section aria-label={t("stats.details")}>
         <SectionLabel>{t("stats.details")}</SectionLabel>

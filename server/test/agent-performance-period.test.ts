@@ -26,4 +26,9 @@ describe('PerfPeriodQuery', () => {
   ])('rejects %s', (_name, query) => {
     expect(PerfPeriodQuery.safeParse(query).success).toBe(false);
   });
+
+  it('names the bound that is not a real instant', () => {
+    const result = PerfPeriodQuery.safeParse({ from, to: '2026-02-01T00:00:00+99:99' });
+    expect(result.error?.issues.map((i) => i.path)).toEqual([['to']]);
+  });
 });

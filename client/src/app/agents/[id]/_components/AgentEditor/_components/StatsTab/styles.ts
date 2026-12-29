@@ -7,6 +7,5 @@ export const s = {
   h2: { fontSize: 18, fontWeight: 700, margin: 0 } satisfies CSSProperties,
   subtitle: { fontSize: 13, color: "var(--text-muted)", margin: "4px 0 0" } satisfies CSSProperties,
   picker: { marginLeft: "auto" } satisfies CSSProperties,
-  row: { display: "flex", gap: 16, flexWrap: "wrap" } satisfies CSSProperties,
-  accept: { fontSize: 24, letterSpacing: 0 } satisfies CSSProperties,
+  row: { display: "flex", gap: "var(--gap)", flexWrap: "wrap" } satisfies CSSProperties,
 };

@@ -53,6 +53,12 @@ export function defaultCustomRange(now = new Date()): PerfPeriodFilter {
   return { kind: "custom", from: dayString(start), to: dayString(now) };
 }
 
+/** The period after picking `value` in the select; an unknown value keeps the current kind. */
+export function periodForKind(value: string, current: PeriodKind, now = new Date()): PerfPeriodFilter {
+  const kind = PERIOD_KINDS.find((k) => k === value) ?? current;
+  return kind === "custom" ? defaultCustomRange(now) : { kind, from: "", to: "" };
+}
+
 /** Read the period from the URL; an unknown one is the last 30 days. */
 export function parsePeriod(params: ParamReader): PerfPeriodFilter {
   const kind = PERIOD_KINDS.find((k) => k === params.get("period")) ?? DEFAULT_KIND;

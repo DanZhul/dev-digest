@@ -1,7 +1,7 @@
 # Spec: Agent Performance and per-agent Stats (server) | Spec ID: SPEC-07 | Status: implemented
 
 Supersedes: none
-Milestone: M7 (per-agent stats) and M8 (dashboard) · Related specs: [client/specs/M8-agent-performance.md](../../client/specs/M8-agent-performance.md)
+Milestone: M7 (per-agent stats) and M8 (dashboard) · Related specs: [client/specs/M8-agent-performance.md](../../client/specs/M8-agent-performance.md), [e2e/specs/M8-agent-performance.md](../../e2e/specs/M8-agent-performance.md)
 Design: "Agent Performance" screenshot given with the request.
 
 ## Problem and why
@@ -60,10 +60,11 @@ not (no tab, no route, only draft contracts), so it is built here, on the same r
 
 ## Module interactions
 
-- Module: `src/modules/agent-performance/` (new). Runs and
-  agent names come from the reviews and agents repositories through ports.
+- Module: `src/modules/agent-performance/` (new). Runs and agent names come from the reviews and
+  agents repositories through ports.
 - Routes: `GET /agents/performance` → `AgentPerf`, `GET /agents/:id/stats` → `AgentStats`; query `PerfPeriodQuery`.
-- Tables read: `agent_runs`, `reviews`, `findings`. No table is written; no migration.
+- Tables read: `agent_runs`, `reviews`, `findings`. No table is written. The migration adds only the index
+  `agent_runs (workspace_id, ran_at desc)`, for the query over all agents.
 
 ## Untrusted inputs
 
@@ -76,3 +77,4 @@ None reach a prompt. Titles and bodies of findings are not read.
 ## Changelog
 
 - 2026-12-29 — created from the design approved in the session; Stats added to the scope by the user.
+- 2026-12-29 — index on `agent_runs (workspace_id, ran_at desc)`; invalid bounds are named in the 422.

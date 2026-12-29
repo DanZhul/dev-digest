@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { PerfPeriodQuery } from "@devdigest/shared";
-import { defaultCustomRange, parsePeriod, rangeError, toPerfQuery, withPeriod } from "./perf-period";
+import { defaultCustomRange, parsePeriod, periodForKind, rangeError, toPerfQuery, withPeriod } from "./perf-period";
 
 const custom = (from: string, to: string) => ({ kind: "custom" as const, from, to });
 
@@ -36,5 +36,12 @@ describe("perf-period", () => {
 
   it("starts a custom range as the last seven days", () => {
     expect(defaultCustomRange(new Date(2026, 11, 29, 15))).toEqual(custom("2026-12-23", "2026-12-29"));
+  });
+
+  it("gives dates only to a picked custom range and ignores an unknown kind", () => {
+    const now = new Date(2026, 11, 29, 15);
+    expect(periodForKind("custom", "30d", now)).toEqual(custom("2026-12-23", "2026-12-29"));
+    expect(periodForKind("1d", "custom", now)).toEqual({ kind: "1d", from: "", to: "" });
+    expect(periodForKind("year", "30d", now)).toEqual({ kind: "30d", from: "", to: "" });
   });
 });

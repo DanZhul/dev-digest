@@ -104,6 +104,7 @@ also uses.
 - 2026-12-13 — One repository class implementing two store ports cannot give both ports a method with the same name and different arity (TS2393 duplicate implementation); rename the second (e.g. `listRunsForAgent` beside `EvalCaseStore.listForAgent`). Evidence: server/src/modules/eval/repository.ts:404
 - 2026-12-13 — To exercise a "no API key" path without spending tokens, point `DEVDIGEST_SECRETS_PATH` at an empty `{}` JSON file AND set the key env var empty (`OPENROUTER_API_KEY=`): `LocalSecrets` falls back to `process.env`, so the empty file alone still finds a key from `.env`. Evidence: server/src/adapters/secrets/local.ts:21
 - 2026-12-20 — The implementer's guard hook rejects a Bash command whose text contains git state words (`git checkout`) or `curl`, even inside a heredoc. Generated workflow YAML hits this. Write such files with the Write tool, not `cat <<EOF`. Evidence: .claude/agents/hooks/guard.mjs
+- 2026-12-29 — Zod's `.datetime({ offset: true })` checks only the shape of the offset, so `+99:99` passes and `new Date(...)` is then invalid (a 500 at `toISOString()`). It also accepts year 0000, which Postgres rejects. After it, check `Number.isNaN(Date.parse(v))` and a lower bound in the schema. Evidence: server/src/vendor/shared/contracts/observability.ts:182
 
 ## Decisions
 

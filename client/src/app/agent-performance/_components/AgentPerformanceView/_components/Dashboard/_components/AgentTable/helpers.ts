@@ -45,3 +45,14 @@ export function nextSort(current: Sort, key: SortKey): Sort {
   if (current.key === key) return { key, direction: current.direction === "asc" ? "desc" : "asc" };
   return { key, direction: key === "agent" ? "asc" : "desc" };
 }
+
+/** The `aria-sort` of a column header; undefined for a column that is not sorted. */
+export function ariaSort(sort: Sort, key: SortKey): "ascending" | "descending" | undefined {
+  if (sort.key !== key) return undefined;
+  return sort.direction === "asc" ? "ascending" : "descending";
+}
+
+/** False for an agent that did not run in the period: it has no metrics to show. */
+export function hasRuns(agent: Pick<AgentMetrics, "runs">): boolean {
+  return agent.runs > 0;
+}

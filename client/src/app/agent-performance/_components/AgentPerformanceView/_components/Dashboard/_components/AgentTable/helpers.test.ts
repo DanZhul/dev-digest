@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { agentMetrics } from "@/test/agent-metrics";
-import { nextSort, sortAgents } from "./helpers";
+import { ariaSort, hasRuns, nextSort, sortAgents } from "./helpers";
 
 const rate = (agent_name: string, accept_rate: number | null, accept_sample: "none" | "low" | "enough", runs = 1) =>
   agentMetrics({ agent_id: agent_name, agent_name, accept_rate, accept_sample, runs });
@@ -35,5 +35,19 @@ describe("nextSort", () => {
     expect(nextSort({ key: "accept", direction: "desc" }, "accept").direction).toBe("asc");
     expect(nextSort({ key: "accept", direction: "desc" }, "agent").direction).toBe("asc");
     expect(nextSort({ key: "agent", direction: "asc" }, "runs").direction).toBe("desc");
+  });
+});
+
+describe("ariaSort", () => {
+  it("names the direction of the sorted column only", () => {
+    expect(ariaSort({ key: "runs", direction: "asc" }, "runs")).toBe("ascending");
+    expect(ariaSort({ key: "runs", direction: "desc" }, "runs")).toBe("descending");
+    expect(ariaSort({ key: "runs", direction: "desc" }, "agent")).toBeUndefined();
+  });
+});
+
+describe("hasRuns", () => {
+  it("is false only for zero runs", () => {
+    expect([hasRuns({ runs: 0 }), hasRuns({ runs: 1 })]).toEqual([false, true]);
   });
 });

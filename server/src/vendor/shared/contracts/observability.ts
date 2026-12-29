@@ -177,14 +177,15 @@ export const PerfPeriodQuery = z
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: [field], message });
     if ((q.from === undefined) !== (q.to === undefined)) {
       return issue(q.from === undefined ? 'from' : 'to', 'from and to go together');
-    };
+    }
     if (q.from === undefined || q.to === undefined) return;
     if (q.days !== undefined) return issue('days', 'use either days or from/to');
-    const length = Date.parse(q.to) - Date.parse(q.from);
     // The datetime check accepts offsets that do not exist, such as +99:99.
-    if (Number.isNaN(length)) return issue('from', 'from and to must be real instants');
+    if (Number.isNaN(Date.parse(q.from))) return issue('from', 'from is not a real instant');
+    if (Number.isNaN(Date.parse(q.to))) return issue('to', 'to is not a real instant');
     // Postgres has no year 0, and the period before this one starts up to a year earlier.
     if (Date.parse(q.from) < Date.UTC(100, 0, 1)) return issue('from', 'from is too early');
+    const length = Date.parse(q.to) - Date.parse(q.from);
     if (length <= 0) return issue('from', 'from must be before to');
     // One extra hour: a local-day range may contain a daylight-saving change.
     if (length > MAX_PERF_PERIOD_DAYS * DAY_MS + 3_600_000) issue('to', `at most ${MAX_PERF_PERIOD_DAYS} days`);

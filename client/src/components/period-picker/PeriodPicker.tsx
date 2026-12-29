@@ -6,7 +6,7 @@
 import React from "react";
 import { useTranslations } from "next-intl";
 import { Button, SelectInput, TextInput } from "@devdigest/ui";
-import { defaultCustomRange, PERIOD_KINDS, rangeError, type PerfPeriodFilter } from "@/lib/perf-period";
+import { PERIOD_KINDS, periodForKind, rangeError, type PerfPeriodFilter } from "@/lib/perf-period";
 import { s } from "./styles";
 
 type Props = { value: PerfPeriodFilter; onChange: (period: PerfPeriodFilter) => void };
@@ -48,10 +48,7 @@ export function PeriodPicker({ value, onChange }: Props) {
         mono={false}
         aria-label={t("label")}
         value={value.kind}
-        onChange={(v) => {
-          const kind = PERIOD_KINDS.find((k) => k === v) ?? value.kind;
-          onChange(kind === "custom" ? defaultCustomRange() : { kind, from: "", to: "" });
-        }}
+        onChange={(v) => onChange(periodForKind(v, value.kind))}
         options={PERIOD_KINDS.map((k) => ({ value: k, label: t(`option.${k}`) }))}
       />
       {value.kind === "custom" && (

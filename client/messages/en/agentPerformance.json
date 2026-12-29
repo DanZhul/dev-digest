@@ -31,7 +31,11 @@
     "acceptRate": "Accept rate",
     "mostActive": "Most-active agent",
     "noActive": "No current agent ran in this period",
-    "runs": "{count, plural, one {# run} other {# runs}}",
+    "activeNote": {
+      "none": "{count, plural, one {# run} other {# runs}}",
+      "low": "{count, plural, one {# run} other {# runs}} · Accept rate {rate} (low sample)",
+      "enough": "{count, plural, one {# run} other {# runs}} · Accept rate {rate}"
+    },
     "runMix": "{done} done · {failed} failed · {cancelled} cancelled",
     "deletedRuns": "{count, plural, one {Includes # run of a deleted agent} other {Includes # runs of deleted agents}}",
     "costCoverage": "Known for {known} of {runs} runs",

@@ -9,7 +9,7 @@ export const s = {
     background: "var(--bg-elevated)",
   } satisfies CSSProperties,
   table: { width: "100%", borderCollapse: "collapse", fontSize: 14 } satisfies CSSProperties,
-  th: { textAlign: "left", padding: "12px 14px", background: "var(--bg-surface)", whiteSpace: "nowrap" } satisfies CSSProperties,
+  th: { textAlign: "left", padding: "var(--row-pad) 14px", background: "var(--bg-surface)", whiteSpace: "nowrap" } satisfies CSSProperties,
   sort: (active: boolean) =>
     ({
       display: "inline-flex",
@@ -25,9 +25,9 @@ export const s = {
       textTransform: "uppercase",
       color: active ? "var(--text-primary)" : "var(--text-muted)",
     }) satisfies CSSProperties,
-  td: { padding: "12px 14px", borderTop: "1px solid var(--border)", whiteSpace: "nowrap" } satisfies CSSProperties,
+  td: { padding: "var(--row-pad) 14px", borderTop: "1px solid var(--border)", whiteSpace: "nowrap" } satisfies CSSProperties,
   tdMuted: {
-    padding: "12px 14px",
+    padding: "var(--row-pad) 14px",
     borderTop: "1px solid var(--border)",
     whiteSpace: "nowrap",
     color: "var(--text-muted)",
@@ -43,6 +43,6 @@ export const s = {
   } satisfies CSSProperties,
   muted: { color: "var(--text-muted)" } satisfies CSSProperties,
   link: { color: "var(--accent-text)" } satisfies CSSProperties,
-  details: { padding: "4px 18px 18px 48px" } satisfies CSSProperties,
+  details: { padding: "4px var(--card-pad) var(--card-pad) 48px" } satisfies CSSProperties,
   note: { fontSize: 12, color: "var(--text-muted)", margin: "8px 0 0" } satisfies CSSProperties,
 };

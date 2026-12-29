@@ -56,7 +56,7 @@ describe("AgentPerformanceView", () => {
     expect(cost).toHaveTextContent("Known for 8 of 9 runs");
     expect(cost).toHaveTextContent("−$1.200 vs previous period");
     expect(screen.getByRole("region", { name: "Avg accept rate" })).toHaveTextContent("83%10 of 12");
-    expect(screen.getByRole("region", { name: "Most-active agent" })).toHaveTextContent("Security Reviewer4 runs");
+    expect(screen.getByRole("region", { name: "Most-active agent" })).toHaveTextContent("Security Reviewer4 runs · Accept rate 80%");
     expect(screen.getByRole("region", { name: "By agent" })).toHaveTextContent("Deleted agents$0.400");
     expect(screen.getByText(/not reconciled with a provider invoice/)).toBeInTheDocument();
   });

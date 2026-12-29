@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { costChange, isSaving, ringScore } from "./helpers";
 
-describe("AgentPerformanceView helpers", () => {
+describe("Dashboard helpers", () => {
   it("compares costs only when both are known", () => {
     expect(costChange(1, 3)).toBe(-2);
     expect(costChange(null, 3)).toBeNull();

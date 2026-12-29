@@ -13,7 +13,7 @@ import { formatCost } from "@/lib/format-cost";
 import { formatSeconds } from "@/lib/format-duration";
 import { agentStatsHref, type PerfPeriodFilter } from "@/lib/perf-period";
 import { COLUMNS, DEFAULT_SORT } from "./constants";
-import { nextSort, sortAgents } from "./helpers";
+import { ariaSort, hasRuns, nextSort, sortAgents } from "./helpers";
 import { s } from "./styles";
 
 function AgentRow({ agent, period }: { agent: AgentMetrics; period: PerfPeriodFilter }) {
@@ -48,7 +48,7 @@ function AgentRow({ agent, period }: { agent: AgentMetrics; period: PerfPeriodFi
         <td className="tnum" style={s.td}>
           {formatSeconds(agent.avg_latency_ms)}
         </td>
-        <td style={s.td}>{agent.runs === 0 ? NO_VALUE : <AcceptRate metrics={agent} previous={agent.previous_accept_rate} />}</td>
+        <td style={s.td}>{hasRuns(agent) ? <AcceptRate metrics={agent} previous={agent.previous_accept_rate} /> : NO_VALUE}</td>
         <td style={s.tdMuted}>
           <RunAge at={agent.last_run_at} />
         </td>
@@ -61,7 +61,7 @@ function AgentRow({ agent, period }: { agent: AgentMetrics; period: PerfPeriodFi
       {open && (
         <tr id={detailsId}>
           <td colSpan={COLUMNS.length + 1} style={s.details}>
-            {agent.runs === 0 ? <span style={s.muted}>{t("table.noRuns")}</span> : <RunDetails metrics={agent} />}
+            {hasRuns(agent) ? <RunDetails metrics={agent} /> : <span style={s.muted}>{t("table.noRuns")}</span>}
           </td>
         </tr>
       )}
@@ -83,7 +83,7 @@ export function AgentTable({ agents, period }: { agents: AgentMetrics[]; period:
                 <th
                   key={key}
                   scope="col"
-                  aria-sort={sort.key !== key ? undefined : sort.direction === "asc" ? "ascending" : "descending"}
+                  aria-sort={ariaSort(sort, key)}
                   style={s.th}
                 >
                   <button type="button" onClick={() => setSort(nextSort(sort, key))} style={s.sort(sort.key === key)}>

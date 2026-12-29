@@ -1,7 +1,7 @@
 # Spec: Agent Performance and the agent Stats tab (client) | Spec ID: SPEC-07 | Status: implemented
 
 Supersedes: none
-Milestone: M7 (per-agent stats) and M8 (dashboard) · Related specs: [server/specs/M8-agent-performance.md](../../server/specs/M8-agent-performance.md) (aggregation rules)
+Milestone: M7 (per-agent stats) and M8 (dashboard) · Related specs: [server/specs/M8-agent-performance.md](../../server/specs/M8-agent-performance.md) (aggregation rules), [e2e/specs/M8-agent-performance.md](../../e2e/specs/M8-agent-performance.md)
 Design: "Agent Performance" screenshot given with the request.
 
 ## Problem and why
