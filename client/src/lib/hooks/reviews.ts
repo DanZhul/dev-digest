@@ -61,6 +61,7 @@ export function invalidatePrRuns(qc: QueryClient, prId: string) {
   qc.invalidateQueries({ queryKey: queryKeys.prActiveRuns(prId) });
   qc.invalidateQueries({ queryKey: queryKeys.prRuns(prId) });
   qc.invalidateQueries({ queryKey: queryKeys.reviews(prId) });
+  qc.invalidateQueries({ queryKey: queryKeys.agentMetricsAll() });
 }
 
 /** Refresh a PR's runs when a live run settles (seen on the SSE stream, not a
@@ -103,7 +104,10 @@ export function useDeleteReview(prId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (reviewId: string) => api.del<{ ok: boolean }>(`/reviews/${reviewId}`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.reviews(prId) }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.reviews(prId) });
+      qc.invalidateQueries({ queryKey: queryKeys.agentMetricsAll() });
+    },
   });
 }
 
@@ -177,6 +181,7 @@ export function useFindingAction() {
     onSuccess: (_d, { prId }) => {
       qc.invalidateQueries({ queryKey: queryKeys.reviews(prId) });
       qc.invalidateQueries({ queryKey: queryKeys.multiAgentRunAll() });
+      qc.invalidateQueries({ queryKey: queryKeys.agentMetricsAll() });
     },
   });
 }

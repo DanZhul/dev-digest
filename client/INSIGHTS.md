@@ -175,6 +175,7 @@ disable the control that clears the active filter.
 - 2026-12-13 — Built the L06 eval pipeline (M6, SPEC-04, client): case editor drawer, FindingCard "Turn into eval case", agent Evals tab, shared runs table + compare/promote modal, `/evals` and `/evals/[agentId]`, sidebar entry. Unit lanes and e2e 9/9 green; `pnpm build` not run (dev stack was up).
 - 2026-12-20 — SPEC-06 Export to CI: CI tab and export wizard on the agent page, /ci-runs page, GLOBAL nav section, api.postBlob.
 - 2026-12-20 — M7 Multi-Agent Review (SPEC-05) built through run-plan: `FindingCard` and `RunTraceDrawer` moved to `src/components/`, `AgentPicker` replaced `RunReviewDropdown`, new Configure run and results pages; client AC-7 Tab/Space is untested.
+- 2026-12-29 — SPEC-07: built `/agent-performance` and the agent Stats tab on shared `components/agent-metrics` and `components/period-picker`; `Donut` got an optional `formatValue`, because its two-decimal legend shows real run costs as $0.00. Stats is the last tab: a SPEC-06 test pins CI right after Evals.
 
 ## Open Questions
 

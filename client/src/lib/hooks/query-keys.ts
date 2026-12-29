@@ -1,7 +1,7 @@
 /* hooks/query-keys.ts — the one place a React Query key is spelled.
    Every hook and every invalidation builds its key here, so a query and the
    mutation that refreshes it cannot drift apart. */
-import type { CiExportInputBody, CiRunsQuery, Provider } from "@devdigest/shared";
+import type { CiExportInputBody, CiRunsQuery, PerfPeriodQuery, Provider } from "@devdigest/shared";
 
 type Id = string | null | undefined;
 
@@ -63,6 +63,11 @@ export const queryKeys = {
   evalSummaryAll: () => ["eval-summary"] as const,
   evalSummary: (agentId: Id, days: number) => ["eval-summary", agentId, days] as const,
   evalDashboard: () => ["eval-dashboard"] as const,
+
+  /** Prefix of the dashboard and of every agent's Stats, whatever the period. */
+  agentMetricsAll: () => ["agent-metrics"] as const,
+  agentPerformance: (query: PerfPeriodQuery | null) => ["agent-metrics", "performance", query] as const,
+  agentStats: (agentId: Id, query: PerfPeriodQuery | null) => ["agent-metrics", "stats", agentId, query] as const,
 
   /** Prefix of every agent's CI installations. */
   ciInstallationsAll: () => ["ci-installations"] as const,

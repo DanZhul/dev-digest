@@ -90,6 +90,9 @@ flowchart TB
   subgraph CI["Export to CI"]
     ciMod["ci<br/>/agents/:id/ci/preview · /agents/:id/export-ci(/zip) · /agents/:id/ci/(installations|update)<br/>/ci/refresh · /ci/runs"]
   end
+  subgraph Perf["Agent performance"]
+    perfMod["agent-performance<br/>/agents/performance · /agents/:id/stats"]
+  end
   subgraph Context["Project context"]
     projectContext["project-context<br/>/repos/:id/context · /repos/:id/context/file"]
   end
@@ -417,6 +420,22 @@ Limits and paths are in `src/modules/ci/constants.ts`. The GitHub token needs
 the permissions listed in [ci-export.md](../docs/ci-export.md#studio-token-permissions);
 the Actions calls go through the `CiActions` port, implemented by
 `adapters/github/octokit.ts` and the mock in `adapters/mocks.ts`.
+
+### Agent performance and Stats
+
+Module `agent-performance`: aggregates of stored runs and findings. Both routes
+only read, and make no model call. They fold the same rows with the same
+function (`domain.ts`), so an agent's row equals its Stats for the same period.
+
+| Method | Path | What |
+|--------|------|------|
+| `GET` | `/agents/performance` | Totals, one row per agent, cost by agent and by model (`AgentPerf`) |
+| `GET` | `/agents/:id/stats` | The same metrics for one agent (`AgentStats`); 404 for an unknown agent |
+
+Query: `days=1` or `days=30` (rolling, default 30), or `from` and `to` as ISO instants
+(`to` excluded, at most 366 days); anything else is 422. What counts as a run, a
+cost and a decision is in [the spec](specs/M8-agent-performance.md#aggregation-rules).
+Costs are DevDigest's own record, not billing data.
 
 ## Testing
 

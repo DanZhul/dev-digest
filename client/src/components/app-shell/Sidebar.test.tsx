@@ -52,3 +52,14 @@ describe("Sidebar CI Runs entry", () => {
     expect(ci.querySelector('[aria-current="page"]')).not.toBeNull();
   });
 });
+
+describe("Sidebar Agent Performance entry", () => {
+  it("sits in the Global group before CI Runs, links to /agent-performance and is current there", () => {
+    render(<Sidebar ctx={{ repoId: "r1", activeKey: activeKeyFor("/agent-performance") }} />);
+    const perf = screen.getByRole("link", { name: /Agent Performance/ });
+    const ci = screen.getByRole("link", { name: /CI Runs/ });
+    expect(perf).toHaveAttribute("href", "/agent-performance");
+    expect(perf.compareDocumentPosition(ci) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(perf.querySelector('[aria-current="page"]')).not.toBeNull();
+  });
+});

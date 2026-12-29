@@ -102,6 +102,7 @@ a CI artifact by `.github/workflows/e2e-web.yml`).
 | `07-settings` | `/settings/api-keys` + `/settings/models` → section titles render |
 | `08-skills` | `/skills` → seeded `pr-quality-rubric`: Config (v5), Preview, Versions history → Security Reviewer's Skills tab shows 3 of 6 enabled (read-only) |
 | `09-pr-brief` | PR #483 → Overview shows the seeded PR Brief (summary, Review focus) after two loads with no Generate click → focus item "Open src/app.ts line 7" opens Files changed with `src/app.ts` expanded and the line marked |
+| `10-agent-performance` | `/agent-performance` → seeded agents and the DevDigest estimate note → View opens the Security Reviewer's Stats tab with its one seeded run |
 
 ## More
 

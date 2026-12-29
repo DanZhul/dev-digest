@@ -78,6 +78,8 @@ also uses.
 - 2026-12-13 — A new table must also be added to the schema object in `src/db/schema.ts`, not only exported from `schema/<area>.ts`; otherwise `t.<table>` is `undefined` in repositories and fails only at runtime. Evidence: server/src/db/schema.ts:37
 - 2026-12-13 — Tests of the system message an eval or review run sends must use `startsWith(<configured prompt>)`, not equality: `assemblePrompt` prepends a SECURITY preamble. Evidence: server/test/eval-service.test.ts:102
 - 2026-12-20 — A module that passes its logger into the reviews run path must declare a Logger port with the same shape as the reviews one, `debug` included; an info/warn/error-only port fails typecheck when handed to `runReview`. Copy the shape from the reviews ports. Evidence: server/src/modules/reviews/ports.ts:211
+- 2026-12-29 — `agent_runs.cost_usd` has no provenance: OpenRouter's reported `usage.cost` and the tokens × price fallback land in the same column, and failed runs can carry a real cost, so summing only `done` runs understates spend. Label it an estimate; telling the two apart needs a new column filled by every adapter. Evidence: reviewer-core/src/llm/openrouter.ts:70
+- 2026-12-29 — CI runs are stored with `model`, `provider` and `pr_id` null and without `findings` rows, so any split by model needs a "not recorded" bucket and CI findings never enter an accept rate. Evidence: server/src/modules/reviews/repository/external-run.repo.ts:14
 
 ## Tool & Library Notes
 
@@ -186,6 +188,7 @@ also uses.
 - 2026-12-20 — SPEC-06 Export to CI: ci module (bundle, export PR, installations, Actions-API ingest into agent_runs + ci_runs), migration 0023, fork-run guard.
 - 2026-12-20 — M7 Multi-Agent Review (SPEC-05) built through run-plan: new `multi-agent` module, link table (migration 0024), `REVIEW_CONCURRENCY = 4` in the reviews executor (applies to every launch), one shared `ReviewService` in the container.
 - 2026-12-20 — Corrects the M7 note above: after the rebase onto M6 the link-table migration is `0025_burly_white_tiger`, not 0024.
+- 2026-12-29 — SPEC-07: built `modules/agent-performance` (dashboard and per-agent Stats on one pure fold); no migration.
 
 ## Open Questions
 

@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import { vi } from "vitest";
 import { ToastProvider } from "@/lib/toast";
+import agentPerformance from "../../messages/en/agentPerformance.json";
 import agents from "../../messages/en/agents.json";
 import blast from "../../messages/en/blast.json";
 import brief from "../../messages/en/brief.json";
@@ -20,7 +21,7 @@ import runs from "../../messages/en/runs.json";
 import shell from "../../messages/en/shell.json";
 import skills from "../../messages/en/skills.json";
 
-const MESSAGES = { agents, blast, brief, ci, common, context, conventions, eval: evalMessages, intent, prReview, runs, shell, skills };
+const MESSAGES = { agentPerformance, agents, blast, brief, ci, common, context, conventions, eval: evalMessages, intent, prReview, runs, shell, skills };
 
 /** Render inside the app's providers; `rerender(ui)` keeps them (and the query cache). */
 export function renderWithProviders(ui: React.ReactElement) {
