@@ -38,3 +38,4 @@ Add a row when a spec is created.
 | [M6-eval-pipeline.md](M6-eval-pipeline.md) (SPEC-04) | M6 | implemented |
 | [M6-export-to-ci.md](M6-export-to-ci.md) (SPEC-06) | M6 | implemented |
 | [M7-multi-agent-review.md](M7-multi-agent-review.md) (SPEC-05) | M7 | implemented |
+| [M8-agent-performance.md](M8-agent-performance.md) (SPEC-07) | M7, M8 | implemented |

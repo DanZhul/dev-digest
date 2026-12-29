@@ -1,7 +1,7 @@
 /* AgentEditor — agent config editor (model + system prompt) and the Skills tab
    (M2: linked skills, their per-link flag and prompt order) and the Context tab
-   (M5: project documents), the Evals tab (M6: regression set) and the CI tab
-   (M6: Export to CI). Stats arrives later. Tab state lives in ?tab=. */
+   (M5: project documents), the Evals tab (M6: regression set) the CI tab
+   (M6: Export to CI) and the Stats tab (M7: saved runs over a period). Tab state lives in ?tab=. */
 "use client";
 
 import React from "react";
@@ -13,6 +13,7 @@ import { CiTab } from "./_components/CiTab";
 import { ConfigTab } from "./_components/ConfigTab";
 import { EvalsTab } from "./_components/EvalsTab";
 import { SkillsTab } from "./_components/SkillsTab";
+import { StatsTab } from "./_components/StatsTab";
 import { TABS, type AgentTab } from "../../constants";
 import { parseAgentTab } from "../../helpers";
 import { s } from "./styles";
@@ -31,6 +32,7 @@ export function AgentEditor({ agent, tab, onTab }: { agent: Agent; tab: AgentTab
         {tab === "context" && <ContextDocsPanel key={agent.id} owner={{ kind: "agent", id: agent.id }} />}
         {tab === "evals" && <EvalsTab key={agent.id} agent={agent} />}
         {tab === "ci" && <CiTab key={agent.id} agent={agent} />}
+        {tab === "stats" && <StatsTab key={agent.id} agentId={agent.id} />}
       </div>
     </div>
   );

@@ -13,7 +13,7 @@ import { FindingRecord, ReviewRunTarget } from './review-api.js';
  *   - AgentColumn          one agent's column in the multi-agent view
  *   - Conflict / ConflictTake  where agents disagree on the same file:line
  *   - AgentEstimate / AgentEstimatesQuery  GET /agents/estimates
- *   - AgentStats           per-agent quality aggregates (GET /agents/:id/stats)
+ *   - RunMetrics / AgentMetrics / AgentStats   per-agent aggregates (GET /agents/:id/stats)
  *   - CuratorResult        the cross-session memory curator outcome
  *
  * The single-document run trace itself stays in `contracts/trace.ts` (RunTrace).
@@ -154,29 +154,112 @@ export type AgentEstimatesQuery = z.infer<typeof AgentEstimatesQuery>;
 export const StatPoint = z.object({ label: z.string(), value: z.number() });
 export type StatPoint = z.infer<typeof StatPoint>;
 
-export const AgentStats = z.object({
-  agent_id: z.string(),
-  agent_name: z.string(),
+/** An accept rate over fewer decisions than this is marked as a low sample. */
+export const MIN_ACCEPT_DECISIONS = 5;
+
+/** The longest custom period of Stats and Agent Performance, in days. */
+export const MAX_PERF_PERIOD_DAYS = 366;
+
+const DAY_MS = 86_400_000;
+
+/**
+ * Query of GET /agents/:id/stats and GET /agents/performance: `days` (the last
+ * 1 or 30 × 24 h, default 30), or a custom half-open range `from` ≤ run < `to`.
+ */
+export const PerfPeriodQuery = z
+  .object({
+    days: z.enum(['1', '30']).optional(),
+    from: z.string().datetime({ offset: true }).optional(),
+    to: z.string().datetime({ offset: true }).optional(),
+  })
+  .superRefine((q, ctx) => {
+    const issue = (field: 'days' | 'from' | 'to', message: string) =>
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: [field], message });
+    if ((q.from === undefined) !== (q.to === undefined)) {
+      return issue(q.from === undefined ? 'from' : 'to', 'from and to go together');
+    }
+    if (q.from === undefined || q.to === undefined) return;
+    if (q.days !== undefined) return issue('days', 'use either days or from/to');
+    // The datetime check accepts offsets that do not exist, such as +99:99.
+    if (Number.isNaN(Date.parse(q.from))) return issue('from', 'from is not a real instant');
+    if (Number.isNaN(Date.parse(q.to))) return issue('to', 'to is not a real instant');
+    // Years Postgres cannot take as an ISO string: 0 (the period before this one starts up to a year earlier) and 10000.
+    if (Date.parse(q.from) < Date.UTC(100, 0, 1)) return issue('from', 'from is too early');
+    if (Date.parse(q.to) >= Date.UTC(10_000, 0, 1)) return issue('to', 'to is too late');
+    const length = Date.parse(q.to) - Date.parse(q.from);
+    if (length <= 0) return issue('from', 'from must be before to');
+    // One extra hour: a local-day range may contain a daylight-saving change.
+    if (length > MAX_PERF_PERIOD_DAYS * DAY_MS + 3_600_000) issue('to', `at most ${MAX_PERF_PERIOD_DAYS} days`);
+  });
+export type PerfPeriodQuery = z.infer<typeof PerfPeriodQuery>;
+
+/** The resolved half-open period, as ISO instants. */
+export const PerfPeriod = z.object({ from: z.string(), to: z.string() });
+export type PerfPeriod = z.infer<typeof PerfPeriod>;
+
+/** `none`: no decision · `low`: fewer than MIN_ACCEPT_DECISIONS · `enough`. */
+export const AcceptSample = z.enum(['none', 'low', 'enough']);
+export type AcceptSample = z.infer<typeof AcceptSample>;
+
+/** One part of a cost breakdown. `id` null: deleted agents, or runs with no recorded model. */
+export const PerfCostSegment = z.object({
+  id: z.string().nullable(),
+  label: z.string().nullable(),
+  value: z.number(),
   runs: z.number().int(),
-  findings_total: z.number().int(),
-  /** accept-rate is the headline quality signal. 0..1 over acted findings. */
-  accepted: z.number().int(),
-  dismissed: z.number().int(),
-  pending: z.number().int(),
-  accept_rate: z.number().nullable(),
-  dismiss_rate: z.number().nullable(),
-  avg_findings_per_run: z.number().nullable(),
+});
+export type PerfCostSegment = z.infer<typeof PerfCostSegment>;
+
+/**
+ * What a set of finished runs adds up to. The same shape and rules serve one
+ * agent (Stats), a dashboard row and the dashboard totals.
+ */
+export const RunMetrics = z.object({
+  /** Finished runs (done, failed, cancelled), local and CI. */
+  runs: z.number().int(),
+  runs_by_status: z.object({
+    done: z.number().int(),
+    failed: z.number().int(),
+    cancelled: z.number().int(),
+  }),
+  ci_runs: z.number().int(),
+  /** Runs whose cost is known: the denominator of `avg_cost_usd`. */
+  runs_with_cost: z.number().int(),
+  /** Sum of the known costs as DevDigest recorded them, not billing data; null when none is known. */
   total_cost_usd: z.number().nullable(),
   avg_cost_usd: z.number().nullable(),
+  /** Over `done` runs only. */
   avg_latency_ms: z.number().nullable(),
+  findings_total: z.number().int(),
   findings_by_severity: z.object({
     CRITICAL: z.number().int(),
     WARNING: z.number().int(),
     SUGGESTION: z.number().int(),
   }),
-  /** recent runs for a small trend chart (oldest→newest). */
+  accepted: z.number().int(),
+  dismissed: z.number().int(),
+  pending: z.number().int(),
+  /** accepted / (accepted + dismissed), 0..1; null with no decision. */
+  accept_rate: z.number().nullable(),
+  accept_sample: AcceptSample,
+  last_run_at: z.string().nullable(),
+  cost_by_model: z.array(PerfCostSegment),
+  /** Runs per equal slice of the period (oldest→newest); `label` is the slice start. */
   trend: z.array(StatPoint),
 });
+export type RunMetrics = z.infer<typeof RunMetrics>;
+
+/** One agent's metrics; also a row of the dashboard, so the two cannot drift. */
+export const AgentMetrics = RunMetrics.extend({
+  agent_id: z.string(),
+  agent_name: z.string(),
+  /** Accept rate of the previous period of equal length; null unless both samples are `enough`. */
+  previous_accept_rate: z.number().nullable(),
+});
+export type AgentMetrics = z.infer<typeof AgentMetrics>;
+
+/** Response of GET /agents/:id/stats. */
+export const AgentStats = AgentMetrics.extend({ period: PerfPeriod });
 export type AgentStats = z.infer<typeof AgentStats>;
 
 // ---------------------------------------------------------------------------

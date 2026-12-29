@@ -16,4 +16,5 @@ export * from "./multi-agent";
 export * from "./repo-intel";
 export * from "./evals";
 export * from "./ci";
+export * from "./agent-performance";
 export * from "./query-keys";

@@ -23,4 +23,4 @@ Add a row when a spec is created.
 
 | Spec | Milestone | Status |
 |------|-----------|--------|
-| —    | —         | —      |
+| [M8-agent-performance.md](M8-agent-performance.md) | M7, M8 | built |

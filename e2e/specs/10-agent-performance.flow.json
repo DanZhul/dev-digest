@@ -1,0 +1,13 @@
+{
+  "name": "Agent Performance shows the seeded runs and opens an agent's Stats",
+  "description": "Loads /agent-performance, sees the seeded agents and the estimate note, then follows View to the Stats tab of the same agent. Reads saved runs only; no LLM call.",
+  "steps": [
+    { "cmd": ["open", "{BASE}/agent-performance"], "label": "load the dashboard" },
+    { "cmd": ["wait", "--load", "networkidle"], "label": "dashboard fetch settles" },
+    { "cmd": ["wait", "--text", "Performance Reviewer"], "label": "seeded agent row is visible" },
+    { "cmd": ["wait", "--text", "DevDigest estimate"], "label": "costs are marked as estimates" },
+    { "cmd": ["find", "role", "link", "click", "--name", "View stats of Security Reviewer"], "label": "open the agent's stats" },
+    { "cmd": ["wait", "--url", "tab=stats"], "label": "stats tab reached" },
+    { "cmd": ["wait", "--text", "1 of 1 runs have a known cost"], "label": "the seeded run is counted" }
+  ]
+}

@@ -37,6 +37,7 @@ export const agentRuns = pgTable(
   (t) => ({
     prRanIdx: index('agent_runs_pr_ran_idx').on(t.prId, t.ranAt.desc()),
     agentRanIdx: index('agent_runs_agent_ran_idx').on(t.agentId, t.ranAt.desc()),
+    workspaceRanIdx: index('agent_runs_workspace_ran_idx').on(t.workspaceId, t.ranAt.desc()),
     runningIdx: index('agent_runs_running_idx').on(t.status).where(sql`${t.status} = 'running'`),
   }),
 );

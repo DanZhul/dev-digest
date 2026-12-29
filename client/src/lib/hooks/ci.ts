@@ -24,6 +24,7 @@ type Id = string | null | undefined;
 function refreshCi(qc: QueryClient) {
   qc.invalidateQueries({ queryKey: queryKeys.ciInstallationsAll() });
   qc.invalidateQueries({ queryKey: queryKeys.ciRunsAll() });
+  qc.invalidateQueries({ queryKey: queryKeys.agentMetricsAll() });
 }
 
 export function useCiInstallations(agentId: Id) {

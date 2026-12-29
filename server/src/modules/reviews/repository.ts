@@ -20,6 +20,7 @@ import * as runRepo from './repository/run.repo.js';
 import * as externalRunRepo from './repository/external-run.repo.js';
 import type { ExternalRunInsert, ExternalRunStore, ReviewOutcome, ReviewStore, RunCompletion } from './ports.js';
 import type { EstimateRunRow } from './repository/run.repo.js';
+import { finishedRuns, type FinishedRunRow } from './repository/finished-runs.repo.js';
 
 export type { EstimateRunRow };
 
@@ -107,6 +108,11 @@ export class ReviewRepository implements ReviewStore, ExternalRunStore {
     limit: number,
   ): Promise<{ thisPr: EstimateRunRow | null; recent: EstimateRunRow[] }> {
     return runRepo.estimateRunsForAgent(this.db, workspaceId, agentId, model, prId, limit);
+  }
+
+  /** Finished runs of a period with their finding counts (the agent-performance module's `RunFactReader`). */
+  finishedRuns(workspaceId: string, period: { from: Date; to: Date }, agentId?: string): Promise<FinishedRunRow[]> {
+    return finishedRuns(this.db, workspaceId, period, agentId);
   }
 
   /** Each agent's newest `review`-kind summary on a PR, from a `done` run. */

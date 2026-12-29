@@ -27,9 +27,12 @@ flowchart TD
   ONB["/onboarding<br/>add repo"] -->|"POST /repos"| API[("Fastify API")]
   PULLS --> PR["/pulls/:number<br/>review detail<br/>(overview · diff · findings)"]
 
-  AGENTS["/agents"] --> AGENT["/agents/:id<br/>editor (config · skills · context · evals · ci)"]
+  AGENTS["/agents"] --> AGENT["/agents/:id<br/>editor (config · skills · context · evals · ci · stats)"]
   CIRUNS["/ci-runs<br/>CI Runs"] -->|"GET /ci/runs<br/>POST /ci/refresh"| API
   AGENT -->|"/agents/:id/ci/preview · /agents/:id/export-ci(/zip) · /agents/:id/ci/(installations|update)"| API
+  PERF["/agent-performance<br/>Agent Performance (?period=)"] -->|"GET /agents/performance?days= · from= · to="| API
+  PERF -->|"View"| AGENT
+  AGENT -->|"/agents/:id/stats"| API
   EVALS["/evals<br/>Eval Dashboard"] --> AGENTEVAL["/evals/:agentId<br/>history, trend, compare"]
   EVALS -->|"GET /evals/dashboard<br/>POST /eval-runs/run-all"| API
   AGENTEVAL -->|"GET /evals/agents/:id?days= · /eval-runs/:id<br/>POST /agents/:id/eval-runs · /agents/:id/versions/:n/promote"| API

@@ -78,6 +78,8 @@ also uses.
 - 2026-12-13 — A new table must also be added to the schema object in `src/db/schema.ts`, not only exported from `schema/<area>.ts`; otherwise `t.<table>` is `undefined` in repositories and fails only at runtime. Evidence: server/src/db/schema.ts:37
 - 2026-12-13 — Tests of the system message an eval or review run sends must use `startsWith(<configured prompt>)`, not equality: `assemblePrompt` prepends a SECURITY preamble. Evidence: server/test/eval-service.test.ts:102
 - 2026-12-20 — A module that passes its logger into the reviews run path must declare a Logger port with the same shape as the reviews one, `debug` included; an info/warn/error-only port fails typecheck when handed to `runReview`. Copy the shape from the reviews ports. Evidence: server/src/modules/reviews/ports.ts:211
+- 2026-12-29 — `agent_runs.cost_usd` has no provenance: OpenRouter's reported `usage.cost` and the tokens × price fallback land in the same column, and failed runs can carry a real cost, so summing only `done` runs understates spend. Label it an estimate; telling the two apart needs a new column filled by every adapter. Evidence: reviewer-core/src/llm/openrouter.ts:70
+- 2026-12-29 — CI runs are stored with `model`, `provider` and `pr_id` null and without `findings` rows, so any split by model needs a "not recorded" bucket and CI findings never enter an accept rate. Evidence: server/src/modules/reviews/repository/external-run.repo.ts:14
 
 ## Tool & Library Notes
 
@@ -102,6 +104,7 @@ also uses.
 - 2026-12-13 — One repository class implementing two store ports cannot give both ports a method with the same name and different arity (TS2393 duplicate implementation); rename the second (e.g. `listRunsForAgent` beside `EvalCaseStore.listForAgent`). Evidence: server/src/modules/eval/repository.ts:404
 - 2026-12-13 — To exercise a "no API key" path without spending tokens, point `DEVDIGEST_SECRETS_PATH` at an empty `{}` JSON file AND set the key env var empty (`OPENROUTER_API_KEY=`): `LocalSecrets` falls back to `process.env`, so the empty file alone still finds a key from `.env`. Evidence: server/src/adapters/secrets/local.ts:21
 - 2026-12-20 — The implementer's guard hook rejects a Bash command whose text contains git state words (`git checkout`) or `curl`, even inside a heredoc. Generated workflow YAML hits this. Write such files with the Write tool, not `cat <<EOF`. Evidence: .claude/agents/hooks/guard.mjs
+- 2026-12-29 — Zod's `.datetime({ offset: true })` checks only the shape of the offset, so `+99:99` passes and `new Date(...)` is then invalid (a 500 at `toISOString()`). It also accepts year 0000, which Postgres rejects. After it, check `Number.isNaN(Date.parse(v))` and a lower bound in the schema. Evidence: server/src/vendor/shared/contracts/observability.ts:182
 
 ## Decisions
 
@@ -186,6 +189,7 @@ also uses.
 - 2026-12-20 — SPEC-06 Export to CI: ci module (bundle, export PR, installations, Actions-API ingest into agent_runs + ci_runs), migration 0023, fork-run guard.
 - 2026-12-20 — M7 Multi-Agent Review (SPEC-05) built through run-plan: new `multi-agent` module, link table (migration 0024), `REVIEW_CONCURRENCY = 4` in the reviews executor (applies to every launch), one shared `ReviewService` in the container.
 - 2026-12-20 — Corrects the M7 note above: after the rebase onto M6 the link-table migration is `0025_burly_white_tiger`, not 0024.
+- 2026-12-29 — SPEC-07: built `modules/agent-performance` (dashboard and per-agent Stats on one pure fold); no migration.
 
 ## Open Questions
 

@@ -1,0 +1,1 @@
+CREATE INDEX "agent_runs_workspace_ran_idx" ON "agent_runs" USING btree ("workspace_id","ran_at" DESC NULLS LAST);

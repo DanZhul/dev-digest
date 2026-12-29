@@ -65,6 +65,7 @@ export function useUpdateAgent() {
     mutationFn: ({ id, patch }: UpdateAgentInput) => api.put<Agent>(`/agents/${id}`, patch),
     onSuccess: (data) => {
       qc.invalidateQueries({ queryKey: queryKeys.agents() });
+      qc.invalidateQueries({ queryKey: queryKeys.agentMetricsAll() });
       qc.setQueryData(queryKeys.agent(data.id), data);
     },
   });
@@ -76,6 +77,7 @@ export function useDeleteAgent() {
     mutationFn: (id: string) => api.del<{ ok: boolean }>(`/agents/${id}`),
     onSuccess: (_d, id) => {
       qc.invalidateQueries({ queryKey: queryKeys.agents() });
+      qc.invalidateQueries({ queryKey: queryKeys.agentMetricsAll() });
       qc.removeQueries({ queryKey: queryKeys.agent(id) });
     },
   });

@@ -1,13 +1,14 @@
 import { z } from 'zod';
 import { Severity } from './findings.js';
 import { Provider } from './knowledge.js';
+import { AcceptSample, AgentMetrics, PerfCostSegment, PerfPeriod, RunMetrics } from './observability.js';
 
 /**
  * A6 — Productionize contracts (L08).
  *
  * NEW file (A6 owns it; the barrel re-exports it). Covers:
  *   - PluginBundle / InstalledPlugin   POST /plugins/export, /plugins/import, GET /plugins
- *   - AgentPerf / AgentPerfRow         GET /agents/performance
+ *   - AgentPerf                        GET /agents/performance
  *   - Digest / DigestSettings          Weekly Digest (settings + cron-built rows)
  *
  * Nothing here mutates an existing contract — these sit alongside A2's
@@ -136,53 +137,30 @@ export type PluginImportResult = z.infer<typeof PluginImportResult>;
 // Agent Performance  (GET /agents/performance)
 // ---------------------------------------------------------------------------
 
-/** Per-agent performance row (aggregate across agent_runs + findings). */
-export const AgentPerfRow = z.object({
-  agent_id: z.string(),
-  agent_name: z.string(),
-  provider: z.string().nullable(),
-  model: z.string().nullable(),
-  runs: z.number().int(),
-  findings_total: z.number().int(),
-  accepted: z.number().int(),
-  dismissed: z.number().int(),
-  /** headline quality signal: accepted / (accepted + dismissed), 0..1 or null. */
-  accept_rate: z.number().nullable(),
-  dismiss_rate: z.number().nullable(),
-  avg_findings_per_run: z.number().nullable(),
-  total_cost_usd: z.number().nullable(),
-  avg_cost_usd: z.number().nullable(),
-  avg_latency_ms: z.number().nullable(),
-  last_run_at: z.string().nullable(),
-  findings_by_severity: z.object({
-    CRITICAL: z.number().int(),
-    WARNING: z.number().int(),
-    SUGGESTION: z.number().int(),
-  }),
-  /** recent findings-per-run trend (oldest→newest) for the sparkline. */
-  trend: z.array(z.number()),
-});
-export type AgentPerfRow = z.infer<typeof AgentPerfRow>;
-
-/** A donut segment {label,value,color}. */
-export const PerfCostSegment = z.object({
-  label: z.string(),
-  value: z.number(),
-});
-export type PerfCostSegment = z.infer<typeof PerfCostSegment>;
-
 /** Response of GET /agents/performance. */
 export const AgentPerf = z.object({
-  summary: z.object({
-    runs: z.number().int(),
-    total_cost_usd: z.number().nullable(),
-    avg_accept_rate: z.number().nullable(),
-    most_active_agent: z.string().nullable(),
+  period: PerfPeriod,
+  /** Every finished run of the period, those of deleted agents included. */
+  summary: RunMetrics.extend({
+    /** Runs whose agent was deleted: in the totals, not in `agents`. */
+    deleted_agent_runs: z.number().int(),
+    /** Total cost of the previous period of equal length; null when unknown. */
+    previous_total_cost_usd: z.number().nullable(),
+    /** Most runs in the period; null when no existing agent ran. */
+    most_active: z
+      .object({
+        agent_id: z.string(),
+        agent_name: z.string(),
+        runs: z.number().int(),
+        accept_rate: z.number().nullable(),
+        accept_sample: AcceptSample,
+      })
+      .nullable(),
   }),
-  agents: z.array(AgentPerfRow),
-  /** cost split by agent and by model (for the two cost-breakdown donuts). */
+  /** Every agent of the workspace; one with no run in the period has `runs: 0`. */
+  agents: z.array(AgentMetrics),
+  /** Each sums to `summary.total_cost_usd` (as does `summary.cost_by_model`). */
   cost_by_agent: z.array(PerfCostSegment),
-  cost_by_model: z.array(PerfCostSegment),
 });
 export type AgentPerf = z.infer<typeof AgentPerf>;
 

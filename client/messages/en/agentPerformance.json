@@ -1,32 +1,112 @@
 {
+  "crumbGlobal": "Global",
   "title": "Agent Performance",
-  "subtitle": "Accept-rate is the headline quality signal · cost shown as a breakdown",
-  "loadError": "Could not load agent performance.",
+  "subtitle": "Which agents earn their keep — accept rate is the quality signal",
+  "refresh": "Refresh",
+  "loading": "Loading saved runs…",
+  "loadError": "Could not load agent performance",
+  "invalidRange": {
+    "title": "This date range cannot be used",
+    "body": "Pick a start date that is not after the end date, at most {max} days apart."
+  },
+  "period": {
+    "label": "Period",
+    "option": { "1d": "1 day", "30d": "30 days", "custom": "Custom range" },
+    "short": { "1d": "1d", "30d": "30d", "custom": "custom" },
+    "from": "From",
+    "to": "To",
+    "apply": "Apply",
+    "error": {
+      "incomplete": "Enter both dates",
+      "reversed": "The start date is after the end date",
+      "tooLong": "At most {max} days"
+    }
+  },
   "summary": {
-    "totalRuns": "Total runs",
-    "avgAcceptRate": "Avg accept-rate",
-    "totalCost": "Total cost",
-    "mostActive": "Most active"
+    "totalRuns": "Total runs ({period})",
+    "totalCost": "Total cost ({period})",
+    "avgCost": "Avg cost per run",
+    "avgDuration": "Avg duration",
+    "avgAcceptRate": "Avg accept rate",
+    "acceptRate": "Accept rate",
+    "mostActive": "Most-active agent",
+    "noActive": "No current agent ran in this period",
+    "activeNote": {
+      "none": "{count, plural, one {# run} other {# runs}}",
+      "low": "{count, plural, one {# run} other {# runs}} · Accept rate {rate} (low sample)",
+      "enough": "{count, plural, one {# run} other {# runs}} · Accept rate {rate}"
+    },
+    "runMix": "{done} done · {failed} failed · {cancelled} cancelled",
+    "deletedRuns": "{count, plural, one {Includes # run of a deleted agent} other {Includes # runs of deleted agents}}",
+    "costCoverage": "Known for {known} of {runs} runs",
+    "costChange": "{change} vs previous period",
+    "doneRuns": "{count, plural, one {# completed run} other {# completed runs}}",
+    "lastRun": "Last run <when></when>"
   },
-  "costByAgent": "Cost by agent",
-  "costByModel": "Cost by model",
-  "noCost": "No cost recorded yet.",
-  "sort": {
-    "acceptRate": "accept-rate",
-    "runs": "runs",
-    "cost": "cost"
+  "accept": {
+    "ratio": "{accepted} of {decisions}",
+    "none": "no decisions",
+    "lowSample": "low sample",
+    "lowSampleHint": "Fewer than {min} accept or dismiss decisions: too few to compare agents",
+    "up": "Up from {value} in the previous period",
+    "down": "Down from {value} in the previous period",
+    "pooled": "All decisions pooled, not a mean of agents"
   },
+  "costNote": {
+    "badge": "DevDigest estimate",
+    "body": "Costs are what DevDigest recorded for each run: the amount OpenRouter reported, or tokens × list price. They are not reconciled with a provider invoice; no billing data is connected."
+  },
+  "estimate": "estimate",
   "table": {
+    "caption": "Performance by agent",
     "agent": "Agent",
-    "accept": "Accept",
+    "runs": "Runs ({period})",
+    "avgCost": "Avg cost (est.)",
+    "avgDuration": "Avg duration",
+    "accept": "Accept rate",
+    "lastRun": "Last run",
+    "view": "View",
+    "viewLabel": "View stats of {name}",
+    "expand": "Show details of {name}",
+    "collapse": "Hide details of {name}",
+    "noRuns": "No runs in this period",
+    "sampleNote": "Agents with fewer than {min} decisions stay below the others when sorted by accept rate."
+  },
+  "details": {
     "runs": "Runs",
-    "findings": "Findings",
-    "cost": "Cost",
-    "trend": "Trend"
+    "status": { "done": "{count} done", "failed": "{count} failed", "cancelled": "{count} cancelled" },
+    "source": "{local} local · {ci} CI",
+    "findings": "Findings ({count})",
+    "severity": { "CRITICAL": "{count} critical", "WARNING": "{count} warning", "SUGGESTION": "{count} suggestion" },
+    "ciFindings": "Findings of CI runs are not stored here",
+    "decisions": "Decisions",
+    "decisionCounts": "{accepted} accepted · {dismissed} dismissed · {pending} undecided",
+    "cost": "Cost coverage",
+    "costCoverage": "{known} of {runs} runs have a known cost"
+  },
+  "breakdown": {
+    "title": "Cost breakdown",
+    "by": { "agent": "By agent", "model": "By model" },
+    "unknown": { "agent": "Deleted agents", "model": "Model not recorded" },
+    "total": "Total (rows are rounded)",
+    "noCost": "No run in this period has a known cost."
+  },
+  "age": {
+    "now": "just now",
+    "m": "{value}m ago",
+    "h": "{value}h ago",
+    "d": "{value}d ago"
   },
   "empty": {
-    "title": "No agent runs yet",
-    "body": "Run a review (manually) to populate per-agent performance."
+    "title": "No agent runs in this period",
+    "body": "Pick a longer period, or run a review on a pull request. This page only reads saved runs."
   },
-  "perAgent": "Per-agent"
+  "stats": {
+    "title": "Stats",
+    "subtitle": "Saved runs of this agent; the same rules as Agent Performance",
+    "loadError": "Could not load this agent’s stats",
+    "emptyTitle": "This agent has no runs in this period",
+    "emptyBody": "Pick a longer period, or run this agent on a pull request.",
+    "details": "Details"
+  }
 }
