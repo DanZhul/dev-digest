@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { PerfPeriodQuery } from "@devdigest/shared";
-import { defaultCustomRange, parsePeriod, periodForKind, rangeError, toPerfQuery, withPeriod } from "./perf-period";
+import { agentStatsHref, defaultCustomRange, parsePeriod, periodForKind, rangeError, toPerfQuery, withPeriod } from "./perf-period";
 
 const custom = (from: string, to: string) => ({ kind: "custom" as const, from, to });
 
@@ -11,6 +11,13 @@ describe("perf-period", () => {
     expect(qs).toBe("tab=stats&period=custom&from=2026-12-01&to=2026-12-07");
     expect(parsePeriod(new URLSearchParams(qs))).toEqual(period);
     expect(withPeriod({ kind: "30d", from: "", to: "" }, qs)).toBe("tab=stats");
+  });
+
+  it("links to the Stats tab over the same period", () => {
+    expect(agentStatsHref("ag1", { kind: "30d", from: "", to: "" })).toBe("/agents/ag1?tab=stats");
+    expect(agentStatsHref("ag1", custom("2026-12-01", "2026-12-07"))).toBe(
+      "/agents/ag1?tab=stats&period=custom&from=2026-12-01&to=2026-12-07",
+    );
   });
 
   it("falls back to 30 days for an unknown period", () => {

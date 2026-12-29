@@ -39,8 +39,8 @@ export const NAV: NavGroup[] = [
   {
     section: "GLOBAL",
     items: [
-      { key: "agent-performance", label: "Agent Performance", icon: "Activity", href: "/agent-performance" },
-      { key: "ci-runs", label: "CI Runs", icon: "Workflow", href: "/ci-runs" },
+      { key: "agent-performance", label: "Agent Performance", icon: "BarChart", href: "/agent-performance" },
+      { key: "ci-runs", label: "CI Runs", icon: "Activity", href: "/ci-runs" },
     ],
   },
 ];

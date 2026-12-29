@@ -6,13 +6,14 @@ import React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Badge, EmptyState, ErrorState, SectionLabel, Skeleton, Sparkline } from "@devdigest/ui";
-import type { AgentStats } from "@devdigest/shared";
+import { MAX_PERF_PERIOD_DAYS, type AgentStats } from "@devdigest/shared";
 import { AcceptRateTile, CostBreakdown, CostNote, MetricTile, RunAge, RunDetails } from "@/components/agent-metrics";
 import { PeriodPicker } from "@/components/period-picker";
 import { formatCost } from "@/lib/format-cost";
 import { formatSeconds } from "@/lib/format-duration";
 import { useAgentStats } from "@/lib/hooks";
 import { parsePeriod, toPerfQuery, withPeriod, type PeriodKind } from "@/lib/perf-period";
+import { hasRuns } from "@/lib/run-metrics";
 import { s } from "./styles";
 
 function StatsBody({ stats, kind }: { stats: AgentStats; kind: PeriodKind }) {
@@ -66,7 +67,7 @@ export function StatsTab({ agentId }: { agentId: string }) {
 
   let body: React.ReactNode;
   if (query === null) {
-    body = <EmptyState icon="Calendar" title={t("invalidRange.title")} body={t("invalidRange.body")} />;
+    body = <EmptyState icon="Calendar" title={t("invalidRange.title")} body={t("invalidRange.body", { max: MAX_PERF_PERIOD_DAYS })} />;
   } else if (stats.isError) {
     body = <ErrorState title={t("stats.loadError")} body={stats.error.message} onRetry={() => stats.refetch()} />;
   } else if (!stats.data) {
@@ -75,7 +76,7 @@ export function StatsTab({ agentId }: { agentId: string }) {
         <Skeleton height={130} />
       </div>
     );
-  } else if (stats.data.runs === 0) {
+  } else if (!hasRuns(stats.data)) {
     body = <EmptyState icon="BarChart" title={t("stats.emptyTitle")} body={t("stats.emptyBody")} />;
   } else {
     body = <StatsBody stats={stats.data} kind={period.kind} />;

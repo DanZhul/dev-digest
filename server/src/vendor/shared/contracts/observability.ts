@@ -183,8 +183,9 @@ export const PerfPeriodQuery = z
     // The datetime check accepts offsets that do not exist, such as +99:99.
     if (Number.isNaN(Date.parse(q.from))) return issue('from', 'from is not a real instant');
     if (Number.isNaN(Date.parse(q.to))) return issue('to', 'to is not a real instant');
-    // Postgres has no year 0, and the period before this one starts up to a year earlier.
+    // Years Postgres cannot take as an ISO string: 0 (the period before this one starts up to a year earlier) and 10000.
     if (Date.parse(q.from) < Date.UTC(100, 0, 1)) return issue('from', 'from is too early');
+    if (Date.parse(q.to) >= Date.UTC(10_000, 0, 1)) return issue('to', 'to is too late');
     const length = Date.parse(q.to) - Date.parse(q.from);
     if (length <= 0) return issue('from', 'from must be before to');
     // One extra hour: a local-day range may contain a daylight-saving change.

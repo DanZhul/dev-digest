@@ -51,8 +51,3 @@ export function ariaSort(sort: Sort, key: SortKey): "ascending" | "descending" |
   if (sort.key !== key) return undefined;
   return sort.direction === "asc" ? "ascending" : "descending";
 }
-
-/** False for an agent that did not run in the period: it has no metrics to show. */
-export function hasRuns(agent: Pick<AgentMetrics, "runs">): boolean {
-  return agent.runs > 0;
-}

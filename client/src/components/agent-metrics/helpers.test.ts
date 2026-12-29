@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { SEGMENT_COLORS } from "./constants";
 import { acceptColor, acceptTrend, donutSegments } from "./helpers";
 
 describe("agent-metrics helpers", () => {
@@ -19,5 +20,12 @@ describe("agent-metrics helpers", () => {
   it("names the segment without an id", () => {
     const [seg] = donutSegments([{ id: null, label: null, value: 1, runs: 2 }], "Deleted agents");
     expect(seg).toEqual({ label: "Deleted agents", value: 1, color: "var(--stale)" });
+  });
+
+  it("colours named segments by position and repeats after the last colour", () => {
+    const named = Array.from({ length: SEGMENT_COLORS.length + 1 }, (_, i) => ({ id: `a${i}`, label: `Agent ${i}`, value: 1, runs: 1 }));
+    const segments = donutSegments(named, "Deleted agents");
+    expect(segments.map((seg) => seg.label)).toEqual(named.map((seg) => seg.label));
+    expect(segments.map((seg) => seg.color)).toEqual([...SEGMENT_COLORS, SEGMENT_COLORS[0]]);
   });
 });

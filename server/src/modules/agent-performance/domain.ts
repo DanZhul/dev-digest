@@ -12,7 +12,10 @@ import type {
   PerfPeriodQuery,
   RunMetrics,
 } from '@devdigest/shared';
-import { DAY_MS, DEFAULT_PERIOD_DAYS, TREND_POINTS, type FinishedStatus } from './constants.js';
+import { DAY_MS, DEFAULT_PERIOD_DAYS, TREND_POINTS } from './constants.js';
+
+/** Statuses of a run that has ended; `running` rows are never aggregated. */
+export type FinishedStatus = 'done' | 'failed' | 'cancelled';
 
 /** Half-open: `from` ≤ run < `to`. */
 export interface Period {

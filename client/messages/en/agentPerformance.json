@@ -7,7 +7,7 @@
   "loadError": "Could not load agent performance",
   "invalidRange": {
     "title": "This date range cannot be used",
-    "body": "Pick a start date that is not after the end date, at most 366 days apart."
+    "body": "Pick a start date that is not after the end date, at most {max} days apart."
   },
   "period": {
     "label": "Period",
@@ -19,7 +19,7 @@
     "error": {
       "incomplete": "Enter both dates",
       "reversed": "The start date is after the end date",
-      "tooLong": "At most 366 days"
+      "tooLong": "At most {max} days"
     }
   },
   "summary": {

@@ -7,10 +7,12 @@ import React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button, EmptyState, ErrorState, Skeleton } from "@devdigest/ui";
+import { MAX_PERF_PERIOD_DAYS } from "@devdigest/shared";
 import { PageContainer } from "@/components/page-shell";
 import { PeriodPicker } from "@/components/period-picker";
 import { useAgentPerformance } from "@/lib/hooks";
 import { parsePeriod, toPerfQuery, withPeriod, type PerfPeriodFilter } from "@/lib/perf-period";
+import { hasRuns } from "@/lib/run-metrics";
 import { Dashboard } from "./_components/Dashboard";
 import { PAGE_PATH, SKELETON_HEIGHTS } from "./constants";
 import { s } from "./styles";
@@ -31,7 +33,7 @@ export function AgentPerformanceView() {
 
   let body: React.ReactNode;
   if (query === null) {
-    body = <EmptyState icon="Calendar" title={t("invalidRange.title")} body={t("invalidRange.body")} />;
+    body = <EmptyState icon="Calendar" title={t("invalidRange.title")} body={t("invalidRange.body", { max: MAX_PERF_PERIOD_DAYS })} />;
   } else if (perf.isError) {
     body = <ErrorState title={t("loadError")} body={perf.error.message} onRetry={() => perf.refetch()} />;
   } else if (!perf.data) {
@@ -42,7 +44,7 @@ export function AgentPerformanceView() {
         ))}
       </div>
     );
-  } else if (perf.data.summary.runs === 0) {
+  } else if (!hasRuns(perf.data.summary)) {
     body = <EmptyState icon="Activity" title={t("empty.title")} body={t("empty.body")} />;
   } else {
     body = <Dashboard data={perf.data} period={period} />;

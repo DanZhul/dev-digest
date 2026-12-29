@@ -5,6 +5,3 @@ export const DAY_MS = 86_400_000;
 
 /** Points of the runs trend: the period is cut into this many equal slices. */
 export const TREND_POINTS = 10;
-
-/** Statuses of a run that has ended; `running` rows are never aggregated. */
-export type FinishedStatus = 'done' | 'failed' | 'cancelled';

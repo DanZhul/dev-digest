@@ -12,8 +12,9 @@ import { NO_VALUE } from "@/lib/eval-metrics";
 import { formatCost } from "@/lib/format-cost";
 import { formatSeconds } from "@/lib/format-duration";
 import { agentStatsHref, type PerfPeriodFilter } from "@/lib/perf-period";
+import { hasRuns } from "@/lib/run-metrics";
 import { COLUMNS, DEFAULT_SORT } from "./constants";
-import { ariaSort, hasRuns, nextSort, sortAgents } from "./helpers";
+import { ariaSort, nextSort, sortAgents } from "./helpers";
 import { s } from "./styles";
 
 function AgentRow({ agent, period }: { agent: AgentMetrics; period: PerfPeriodFilter }) {

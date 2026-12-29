@@ -21,6 +21,7 @@ describe('PerfPeriodQuery', () => {
     ['more than 366 days', { from, to: '2027-01-04T00:00:00.000Z' }],
     ['days with a range', { days: '1', from, to: '2026-02-01T00:00:00.000Z' }],
     ['a year Postgres cannot store', { from: '0001-01-01T00:00:00.000Z', to: '0001-02-01T00:00:00.000Z' }],
+    ['an end in year 10000', { from: '9999-12-01T00:00:00Z', to: '9999-12-31T23:59:59-23:59' }],
     ['an impossible UTC offset', { from: '2026-01-01T00:00:00+99:99', to: '2026-02-01T00:00:00.000Z' }],
     ['a date without a time', { from: '2026-01-01', to: '2026-02-01' }],
   ])('rejects %s', (_name, query) => {

@@ -6,6 +6,7 @@
 import React from "react";
 import { useTranslations } from "next-intl";
 import { Button, SelectInput, TextInput } from "@devdigest/ui";
+import { MAX_PERF_PERIOD_DAYS } from "@devdigest/shared";
 import { PERIOD_KINDS, periodForKind, rangeError, type PerfPeriodFilter } from "@/lib/perf-period";
 import { s } from "./styles";
 
@@ -33,7 +34,7 @@ function CustomRange({ value, onChange }: Props) {
       </Button>
       {error && (
         <span id={errorId} role="alert" style={s.error}>
-          {t(`error.${error}`)}
+          {t(`error.${error}`, { max: MAX_PERF_PERIOD_DAYS })}
         </span>
       )}
     </form>

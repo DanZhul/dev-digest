@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest";
+import type { AcceptSample } from "@devdigest/shared";
 import { agentMetrics } from "@/test/agent-metrics";
-import { ariaSort, hasRuns, nextSort, sortAgents } from "./helpers";
+import { ariaSort, nextSort, sortAgents } from "./helpers";
 
-const rate = (agent_name: string, accept_rate: number | null, accept_sample: "none" | "low" | "enough", runs = 1) =>
+const rate = (agent_name: string, accept_rate: number | null, accept_sample: AcceptSample, runs = 1) =>
   agentMetrics({ agent_id: agent_name, agent_name, accept_rate, accept_sample, runs });
 const AGENTS = [
   rate("Lucky", 1, "low"),
@@ -43,11 +44,5 @@ describe("ariaSort", () => {
     expect(ariaSort({ key: "runs", direction: "asc" }, "runs")).toBe("ascending");
     expect(ariaSort({ key: "runs", direction: "desc" }, "runs")).toBe("descending");
     expect(ariaSort({ key: "runs", direction: "desc" }, "agent")).toBeUndefined();
-  });
-});
-
-describe("hasRuns", () => {
-  it("is false only for zero runs", () => {
-    expect([hasRuns({ runs: 0 }), hasRuns({ runs: 1 })]).toEqual([false, true]);
   });
 });
